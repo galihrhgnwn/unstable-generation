@@ -230,7 +230,7 @@ public class MixinNoiseChunkGenerator {
     @Inject(method={"fillFromNoise"}, at={@At(value="RETURN")}, cancellable=true)
     private void unstableGen$populateNoise(Blender blender, RandomState noiseConfig, StructureManager structureAccessor, ChunkAccess chunk, CallbackInfoReturnable<CompletableFuture<ChunkAccess>> cir) {
         int bottomY = chunk.getMinY();
-        cir.setReturnValue(((CompletableFuture)cir.getReturnValue()).thenApply(c -> {
+        cir.setReturnValue(((CompletableFuture<ChunkAccess>)cir.getReturnValue()).thenApply(c -> {
             int x;
             int surfY;
             int gz;

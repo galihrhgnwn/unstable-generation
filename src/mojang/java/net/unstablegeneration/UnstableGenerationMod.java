@@ -112,7 +112,7 @@ implements ModInitializer {
                 WARPED_FOREST_BIOME = (Holder)server.registryAccess().lookupOrThrow(Registries.BIOME).get(Identifier.fromNamespaceAndPath((String)"minecraft", (String)"warped_forest")).orElseThrow();
                 String[] chunklandsBiomeIds = new String[]{"minecraft:plains", "minecraft:forest", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:taiga", "minecraft:snowy_taiga", "minecraft:snowy_plains", "minecraft:savanna", "minecraft:desert", "minecraft:badlands", "minecraft:jungle", "minecraft:swamp", "minecraft:cherry_grove", "minecraft:meadow", "minecraft:windswept_hills", "minecraft:grove", "minecraft:flower_forest", "minecraft:mushroom_fields", "minecraft:old_growth_pine_taiga", "minecraft:wooded_badlands"};
                 CHUNKLANDS_BIOMES.clear();
-                Registry biomeRegistry = server.registryAccess().lookupOrThrow(Registries.BIOME);
+                Registry<Biome> biomeRegistry = server.registryAccess().lookupOrThrow(Registries.BIOME);
                 for (String id : chunklandsBiomeIds) {
                     biomeRegistry.get(Identifier.parse((String)id)).ifPresent(CHUNKLANDS_BIOMES::add);
                 }

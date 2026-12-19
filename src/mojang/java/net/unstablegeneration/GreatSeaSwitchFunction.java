@@ -24,7 +24,7 @@ import net.unstablegeneration.GreatSeaTerrain;
 
 public record GreatSeaSwitchFunction(DensityFunction normal) implements DensityFunction
 {
-    public static final MapCodec<GreatSeaSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.HOLDER_HELPER_CODEC.fieldOf("normal").forGetter(GreatSeaSwitchFunction::normal)).apply(instance, GreatSeaSwitchFunction::new));
+    public static final MapCodec<GreatSeaSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.DIRECT_CODEC.fieldOf("normal").forGetter(GreatSeaSwitchFunction::normal)).apply(instance, GreatSeaSwitchFunction::new));
     public static final KeyDispatchDataCodec<GreatSeaSwitchFunction> CODEC_HOLDER = KeyDispatchDataCodec.of(CODEC);
 
     public double compute(DensityFunction.FunctionContext pos) {

@@ -12,4 +12,4 @@ run/
 .project
 .settings/
 
-data/
+/data/
