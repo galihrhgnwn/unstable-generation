@@ -47,8 +47,10 @@ dependencies {
 sourceSets {
     main {
         java {
-            if (project.minecraft_version.startsWith("26.")) {
+            if (project.minecraft_version == "26.1") {
                 setSrcDirs(['src/mojang/java'])
+            } else if (project.minecraft_version.startsWith("26.")) {
+                setSrcDirs(['src/mojang26/java'])
             }
         }
     }
