@@ -14,7 +14,9 @@ A port of **Unstable Generation** by Tsunddere, a fancy world-generation mod tha
 | 26.3 | 0.170.0+26.3 | `-Pminecraft_version=26.3` |
 | 26.4 | 0.170.0+26.4.1 | `-Pminecraft_version=26.4` |
 
-Need the next Minecraft version? Just add a row to the CI matrix in `.github/workflows/build.yml` and build with the matching Fabric API version. The source is version-agnostic and builds for any of the versions above.
+Need the next Minecraft version? Just add a row to the CI matrix in `.github/workflows/build.yml` and build with the matching Fabric API version.
+
+> ⏳ JARs for 26.1-26.4 are being finalized; builds land in the release section once the per-version mapping strategy passes CI.
 
 ## Installation
 

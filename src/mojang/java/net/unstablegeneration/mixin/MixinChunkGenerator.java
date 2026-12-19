@@ -924,7 +924,7 @@ public class MixinChunkGenerator {
         boolean shouldWipe = false;
         for (Map.Entry entry : chunk.getAllStarts().entrySet()) {
             Structure structure = (Structure)entry.getKey();
-            String id = BuiltInRegistries.STRUCTURE_TYPE.getKey((Object)structure.type()).toString();
+            String id = BuiltInRegistries.STRUCTURE_TYPE.getKey(structure.type()).toString();
             if (!cfg.removeVillages || !id.contains("village")) continue;
             shouldWipe = true;
             break;
