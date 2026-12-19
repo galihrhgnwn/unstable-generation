@@ -14,11 +14,25 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    // Yarn mappings are used for every supported version (1.21.11 through 26.4);
-    // Fabric publishes the same yarn build for the 26.x line.
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    if (project.minecraft_version.startsWith("26.")) {
+        // No Yarn build exists for the 26.x line; Loom defaults to official Mojang mappings.
+        mappings loom.officialMojangMappings()
+    } else {
+        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    }
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// 26.x uses the Mojang-mapped source tree; 1.21.11 and earlier use the Yarn-mapped tree.
+sourceSets {
+    main {
+        java {
+            if (project.minecraft_version.startsWith("26.")) {
+                setSrcDirs(['src/mojang/java'])
+            }
+        }
+    }
 }
 
 processResources {
