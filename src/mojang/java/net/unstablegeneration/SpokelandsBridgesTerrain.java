@@ -104,8 +104,8 @@ public final class SpokelandsBridgesTerrain {
     }
 
     public static void generateHouses(WorldGenLevel world, ChunkAccess chunk) {
-        int chunkX = chunk.getPos().getX();
-        int chunkZ = chunk.getPos().getZ();
+        int chunkX = chunk.getPos().x();
+        int chunkZ = chunk.getPos().z();
         int[][] slots = new int[][]{{2, 2}, {9, 2}, {2, 9}, {9, 9}};
         boolean[] hasHouse = new boolean[slots.length];
         MinecraftServer cachedServer = UnstableGenerationMod.CACHED_SERVER;

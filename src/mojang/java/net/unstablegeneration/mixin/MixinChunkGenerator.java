@@ -1467,7 +1467,7 @@ public class MixinChunkGenerator {
                                 if (treeType != 1) break block27;
                                 double progress = (double)(targetY - tcY) / (double)H;
                                 double curveOffset = Math.sin(progress * Math.PI) * 2.5;
-                                double d = variant == 0 ? -3.0 : (slantX = variant == 2 ? 3.0 : 1.5);
+                                slantX = variant == 0 ? -3.0 : (variant == 2 ? 3.0 : 1.5);
                                 double slantZ = variant == 0 ? 3.0 : (variant == 2 ? -3.0 : -1.5);
                                 outX[count] = (double)tcX + progress * slantX + curveOffset;
                                 outZ[count] = (double)tcZ + progress * slantZ - curveOffset;
@@ -1650,7 +1650,7 @@ public class MixinChunkGenerator {
                         if (treeType != 1) break block29;
                         double progress = (double)(H - 3) / (double)H;
                         double curveOffset = Math.sin(progress * Math.PI) * 2.5;
-                        double d = variant == 0 ? -3.0 : (slantX = variant == 2 ? 3.0 : 1.5);
+                        slantX = variant == 0 ? -3.0 : (variant == 2 ? 3.0 : 1.5);
                         double slantZ = variant == 0 ? 3.0 : (variant == 2 ? -3.0 : -1.5);
                         int endX = (int)Math.round((double)tcX + progress * slantX + curveOffset);
                         int endZ = (int)Math.round((double)tcZ + progress * slantZ - curveOffset);
