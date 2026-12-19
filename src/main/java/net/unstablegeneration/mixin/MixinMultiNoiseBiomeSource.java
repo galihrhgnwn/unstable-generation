@@ -40,7 +40,7 @@ public class MixinMultiNoiseBiomeSource {
         return path.equals("ocean") || path.equals("deep_ocean") || path.equals("cold_ocean") || path.equals("deep_cold_ocean") || path.equals("lukewarm_ocean") || path.equals("deep_lukewarm_ocean") || path.equals("warm_ocean") || path.equals("frozen_ocean") || path.equals("deep_frozen_ocean") || path.equals("river") || path.equals("frozen_river");
     }
 
-    @Inject(method={"method_38109"}, at={@At(value="RETURN")}, cancellable=true)
+    @Inject(method={"getBiome"}, at={@At(value="RETURN")}, cancellable=true)
     private void unstableGen$overrideBiome(int x, int y, int z, MultiNoiseUtil.MultiNoiseSampler noise, CallbackInfoReturnable<RegistryEntry<Biome>> cir) {
         boolean isZBeach;
         boolean inOcean;
@@ -52,10 +52,10 @@ public class MixinMultiNoiseBiomeSource {
             // empty if block
         }
         if (!this.unstableGen$biomesInited) {
-            source = (MultiNoiseBiomeSource)this;
-            for (RegistryEntry b : source.method_28443()) {
-                if (!b.method_40230().isPresent()) continue;
-                path = ((RegistryKey)b.method_40230().get()).method_29177().method_12832();
+            source = (MultiNoiseBiomeSource)(Object)this;
+            for (RegistryEntry b : source.getBiomes()) {
+                if (!b.getKey().isPresent()) continue;
+                path = ((RegistryKey)b.getKey().get()).getValue().getPath();
                 if (path.equals("deep_lukewarm_ocean")) {
                     this.unstableGen$oceanBiomeId = b;
                 }
@@ -102,9 +102,9 @@ public class MixinMultiNoiseBiomeSource {
         }
         if (realZ >= 12600000 && realZ < 12620000) {
             if (this.unstableGen$badlandsBiomeId == null) {
-                source = (MultiNoiseBiomeSource)this;
-                for (RegistryEntry b : source.method_28443()) {
-                    if (!b.method_40230().isPresent() || !(path = ((RegistryKey)b.method_40230().get()).method_29177().method_12832()).equals("badlands")) continue;
+                source = (MultiNoiseBiomeSource)(Object)this;
+                for (RegistryEntry b : source.getBiomes()) {
+                    if (!b.getKey().isPresent() || !(path = ((RegistryKey)b.getKey().get()).getValue().getPath()).equals("badlands")) continue;
                     this.unstableGen$badlandsBiomeId = b;
                 }
             }
@@ -175,9 +175,9 @@ public class MixinMultiNoiseBiomeSource {
                     case 0: 
                     case 2: {
                         String target = slot == 0 ? "birch_forest" : "dark_forest";
-                        MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)this;
-                        for (RegistryEntry b : src.method_28443()) {
-                            if (!b.method_40230().isPresent() || !((RegistryKey)b.method_40230().get()).method_29177().method_12832().equals(target)) continue;
+                        MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)(Object)this;
+                        for (RegistryEntry b : src.getBiomes()) {
+                            if (!b.getKey().isPresent() || !((RegistryKey)b.getKey().get()).getValue().getPath().equals(target)) continue;
                             bm = b;
                             break block0;
                         }
@@ -204,7 +204,7 @@ public class MixinMultiNoiseBiomeSource {
         if (realX >= 12570000 && realX < 12573000) {
             int bx = Math.floorDiv(realX, 48);
             int bz = Math.floorDiv(realZ, 48);
-            long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.method_30002().method_8412() : 0L;
+            long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.getOverworld().getSeed() : 0L;
             long h = (long)bx * 3121L ^ (long)bz * 1111L ^ worldSeed;
             int slot = (int)(Math.abs(h) % 8L);
             String target = switch (slot) {
@@ -217,10 +217,10 @@ public class MixinMultiNoiseBiomeSource {
                 case 6 -> "grove";
                 default -> "plains";
             };
-            MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)this;
-            for (RegistryEntry b : src.method_28443()) {
-                if (!b.method_40230().isPresent() || !((RegistryKey)b.method_40230().get()).method_29177().method_12832().equals(target)) continue;
-                cir.setReturnValue((Object)b);
+            MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)(Object)this;
+            for (RegistryEntry b : src.getBiomes()) {
+                if (!b.getKey().isPresent() || !((RegistryKey)b.getKey().get()).getValue().getPath().equals(target)) continue;
+                cir.setReturnValue(b);
                 return;
             }
             if (UnstableGenerationMod.PLAINS_BIOME != null) {
@@ -256,10 +256,10 @@ public class MixinMultiNoiseBiomeSource {
         if (inOcean) {
             RegistryEntry<Biome> o;
             if (this.unstableGen$oceanBiomeId == null) {
-                MultiNoiseBiomeSource source2 = (MultiNoiseBiomeSource)this;
-                for (RegistryEntry b : source2.method_28443()) {
+                MultiNoiseBiomeSource source2 = (MultiNoiseBiomeSource)(Object)this;
+                for (RegistryEntry b : source2.getBiomes()) {
                     String path2;
-                    if (!b.method_40230().isPresent() || !(path2 = ((RegistryKey)b.method_40230().get()).method_29177().method_12832()).equals("deep_lukewarm_ocean")) continue;
+                    if (!b.getKey().isPresent() || !(path2 = ((RegistryKey)b.getKey().get()).getValue().getPath()).equals("deep_lukewarm_ocean")) continue;
                     this.unstableGen$oceanBiomeId = b;
                 }
             }
@@ -275,10 +275,10 @@ public class MixinMultiNoiseBiomeSource {
         if (isXBeach || isZBeach) {
             RegistryEntry<Biome> b;
             if (this.unstableGen$beachBiomeId == null) {
-                MultiNoiseBiomeSource source3 = (MultiNoiseBiomeSource)this;
-                for (RegistryEntry b2 : source3.method_28443()) {
+                MultiNoiseBiomeSource source3 = (MultiNoiseBiomeSource)(Object)this;
+                for (RegistryEntry b2 : source3.getBiomes()) {
                     String path3;
-                    if (!b2.method_40230().isPresent() || !(path3 = ((RegistryKey)b2.method_40230().get()).method_29177().method_12832()).equals("desert")) continue;
+                    if (!b2.getKey().isPresent() || !(path3 = ((RegistryKey)b2.getKey().get()).getValue().getPath()).equals("desert")) continue;
                     this.unstableGen$beachBiomeId = b2;
                 }
             }

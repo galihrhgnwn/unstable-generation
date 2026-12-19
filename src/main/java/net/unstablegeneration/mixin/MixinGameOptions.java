@@ -21,12 +21,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={GameOptions.class})
 public class MixinGameOptions {
-    @Inject(method={"method_38521"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getClampedViewDistance"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$clampFogHorizonForMist(CallbackInfoReturnable<Integer> cir) {
         double z;
-        MinecraftClient client = MinecraftClient.method_1551();
-        if (client.field_1724 != null && (z = client.field_1724.method_23321()) >= -200000.0 && z <= -100000.0) {
-            cir.setReturnValue((Object)MistConfig.mistChunks);
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player != null && (z = client.player.getZ()) >= -200000.0 && z <= -100000.0) {
+            cir.setReturnValue(MistConfig.mistChunks);
         }
     }
 }

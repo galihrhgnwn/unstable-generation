@@ -23,18 +23,18 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record SpokelandsSurfaceFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<SpokelandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input)).apply((Applicative)instance, SpokelandsSurfaceFunction::new));
-    public static final CodecHolder<SpokelandsSurfaceFunction> CODEC_HOLDER = CodecHolder.method_42116(CODEC);
+    public static final MapCodec<SpokelandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input)).apply(instance, SpokelandsSurfaceFunction::new));
+    public static final CodecHolder<SpokelandsSurfaceFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
-        int x = pos.comp_371();
-        int y = pos.comp_372();
-        int z = pos.comp_373();
+    public double sample(DensityFunction.NoisePos pos) {
+        int x = pos.blockX();
+        int y = pos.blockY();
+        int z = pos.blockZ();
         if (z >= 12552000 && z < 12555000) {
             return this.getFlowerfieldSurface(x, z);
         }
         if (z >= 12555000 && z < 12556000) {
-            return this.input.method_40464(pos);
+            return this.input.sample(pos);
         }
         if (z >= 12556000 && z < 12558000) {
             if (z >= 12557800) {
@@ -51,7 +51,7 @@ public record SpokelandsSurfaceFunction(DensityFunction input) implements Densit
             }
             return 62.0;
         }
-        return this.input.method_40464(pos);
+        return this.input.sample(pos);
     }
 
     public static double getFlowerfieldBaseHeight(int x, int z) {
@@ -158,23 +158,23 @@ public record SpokelandsSurfaceFunction(DensityFunction input) implements Densit
         return -2.0;
     }
 
-    public void method_40470(double[] densities, DensityFunction.EachApplier applier) {
-        applier.method_40478(densities, (DensityFunction)this);
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        applier.fill(densities, (DensityFunction)this);
     }
 
-    public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor visitor) {
-        return visitor.apply((DensityFunction)new SpokelandsSurfaceFunction(this.input.method_40469(visitor)));
+    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply((DensityFunction)new SpokelandsSurfaceFunction(this.input.apply(visitor)));
     }
 
-    public double comp_377() {
+    public double minValue() {
         return -2000.0;
     }
 
-    public double comp_378() {
-        return this.input.comp_378() + 2000.0;
+    public double maxValue() {
+        return this.input.maxValue() + 2000.0;
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 }

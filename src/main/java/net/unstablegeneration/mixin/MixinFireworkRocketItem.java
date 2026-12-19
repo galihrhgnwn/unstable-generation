@@ -29,18 +29,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={FireworkRocketItem.class})
 public class MixinFireworkRocketItem {
-    @Inject(method={"method_7836"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"use"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$cancelFireworkUse(World world, PlayerEntity user, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
-        if (!UnstableConfig.getInstance().fireworkFarlands && (Math.abs(user.method_23317()) >= 1.2550821E7 || Math.abs(user.method_23321()) >= 1.2550821E7)) {
-            cir.setReturnValue((Object)ActionResult.field_5811);
+        if (!UnstableConfig.getInstance().fireworkFarlands && (Math.abs(user.getX()) >= 1.2550821E7 || Math.abs(user.getZ()) >= 1.2550821E7)) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 
-    @Inject(method={"method_7884"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"useOnBlock"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$cancelFireworkUseOnBlock(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {
         PlayerEntity user;
-        if (!UnstableConfig.getInstance().fireworkFarlands && (user = context.method_8036()) != null && (Math.abs(user.method_23317()) >= 1.2550821E7 || Math.abs(user.method_23321()) >= 1.2550821E7)) {
-            cir.setReturnValue((Object)ActionResult.field_5811);
+        if (!UnstableConfig.getInstance().fireworkFarlands && (user = context.getPlayer()) != null && (Math.abs(user.getX()) >= 1.2550821E7 || Math.abs(user.getZ()) >= 1.2550821E7)) {
+            cir.setReturnValue(ActionResult.PASS);
         }
     }
 }

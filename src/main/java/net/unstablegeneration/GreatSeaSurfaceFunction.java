@@ -24,14 +24,14 @@ import net.unstablegeneration.GreatSeaTerrain;
 
 public record GreatSeaSurfaceFunction(DensityFunction normalLevel) implements DensityFunction
 {
-    public static final MapCodec<GreatSeaSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("normal").forGetter(GreatSeaSurfaceFunction::normalLevel)).apply((Applicative)instance, GreatSeaSurfaceFunction::new));
-    public static final CodecHolder<GreatSeaSurfaceFunction> CODEC_HOLDER = CodecHolder.method_42116(CODEC);
+    public static final MapCodec<GreatSeaSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("normal").forGetter(GreatSeaSurfaceFunction::normalLevel)).apply(instance, GreatSeaSurfaceFunction::new));
+    public static final CodecHolder<GreatSeaSurfaceFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
+    public double sample(DensityFunction.NoisePos pos) {
         boolean inOcean;
-        double x = pos.comp_371();
-        double z = pos.comp_373();
-        double val = this.normalLevel.method_40464(pos);
+        double x = pos.blockX();
+        double z = pos.blockZ();
+        double val = this.normalLevel.sample(pos);
         if (!GreatSeaTerrain.inGreatSeaZone(x, z)) {
             return val;
         }
@@ -45,23 +45,23 @@ public record GreatSeaSurfaceFunction(DensityFunction normalLevel) implements De
         return val * (1.0 - blend) + targetHeight * blend;
     }
 
-    public void method_40470(double[] densities, DensityFunction.EachApplier applier) {
-        applier.method_40478(densities, (DensityFunction)this);
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        applier.fill(densities, (DensityFunction)this);
     }
 
-    public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor visitor) {
-        return visitor.apply((DensityFunction)new GreatSeaSurfaceFunction(this.normalLevel.method_40469(visitor)));
+    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply((DensityFunction)new GreatSeaSurfaceFunction(this.normalLevel.apply(visitor)));
     }
 
-    public double comp_377() {
+    public double minValue() {
         return -64.0;
     }
 
-    public double comp_378() {
+    public double maxValue() {
         return 320.0;
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 }

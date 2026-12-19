@@ -25,15 +25,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value={Entity.class})
 public class MixinMobEntity {
-    @Inject(method={"method_5773"}, at={@At(value="HEAD")})
+    @Inject(method={"tick"}, at={@At(value="HEAD")})
     private void unstableGen$cancelFarlandsSpawns(CallbackInfo ci) {
         MobEntity mob;
-        Entity entity = (Entity)this;
-        if (!entity.method_73183().method_8608() && !UnstableConfig.getInstance().mobsSpawnFarlands && entity instanceof MobEntity && (Math.abs((mob = (MobEntity)entity).method_23317()) >= 1.255E7 || Math.abs(mob.method_23321()) >= 1.255E7 || mob.method_73183().method_8597().comp_646() == 8.0 && mob.method_23318() <= -100.0)) {
+        Entity entity = (Entity)(Object)this;
+        if (!entity.getEntityWorld().isClient() && !UnstableConfig.getInstance().mobsSpawnFarlands && entity instanceof MobEntity && (Math.abs((mob = (MobEntity)entity).getX()) >= 1.255E7 || Math.abs(mob.getZ()) >= 1.255E7 || mob.getEntityWorld().getDimension().coordinateScale() == 8.0 && mob.getY() <= -100.0)) {
             boolean isTamed;
-            boolean bl = isTamed = mob instanceof TameableEntity && ((TameableEntity)mob).method_6181();
-            if (!(mob.method_16914() || isTamed || mob.method_60953() || mob instanceof RavagerEntity && Math.abs(mob.method_23321()) >= 1.26E7)) {
-                mob.method_31472();
+            boolean bl = isTamed = mob instanceof TameableEntity && ((TameableEntity)mob).isTamed();
+            if (!(mob.hasCustomName() || isTamed || mob.isLeashed() || mob instanceof RavagerEntity && Math.abs(mob.getZ()) >= 1.26E7)) {
+                mob.discard();
             }
         }
     }

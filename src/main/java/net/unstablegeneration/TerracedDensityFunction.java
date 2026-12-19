@@ -23,12 +23,12 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record TerracedDensityFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<TerracedDensityFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(TerracedDensityFunction::input)).apply((Applicative)instance, TerracedDensityFunction::new));
-    public static final CodecHolder<TerracedDensityFunction> CODEC_HOLDER = CodecHolder.method_42116(CODEC);
+    public static final MapCodec<TerracedDensityFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("input").forGetter(TerracedDensityFunction::input)).apply(instance, TerracedDensityFunction::new));
+    public static final CodecHolder<TerracedDensityFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
-        double val = this.input.method_40464(pos);
-        double regionNoise = Math.sin((double)pos.comp_371() / 600.0) * Math.cos((double)pos.comp_373() / 600.0);
+    public double sample(DensityFunction.NoisePos pos) {
+        double val = this.input.sample(pos);
+        double regionNoise = Math.sin((double)pos.blockX() / 600.0) * Math.cos((double)pos.blockZ() / 600.0);
         if (regionNoise > 0.3) {
             double stepSize = 0.08;
             double stepped = Math.floor(val / stepSize) * stepSize;
@@ -38,23 +38,23 @@ public record TerracedDensityFunction(DensityFunction input) implements DensityF
         return val;
     }
 
-    public void method_40470(double[] densities, DensityFunction.EachApplier applier) {
-        applier.method_40478(densities, (DensityFunction)this);
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        applier.fill(densities, (DensityFunction)this);
     }
 
-    public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor visitor) {
-        return visitor.apply((DensityFunction)new TerracedDensityFunction(this.input.method_40469(visitor)));
+    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply((DensityFunction)new TerracedDensityFunction(this.input.apply(visitor)));
     }
 
-    public double comp_377() {
-        return this.input.comp_377();
+    public double minValue() {
+        return this.input.minValue();
     }
 
-    public double comp_378() {
-        return this.input.comp_378();
+    public double maxValue() {
+        return this.input.maxValue();
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 }

@@ -26,9 +26,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={NetherPortal.class})
 public class MixinNetherPortal {
-    @Inject(method={"method_30485"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getNewPortal"}, at={@At(value="HEAD")}, cancellable=true)
     private static void unstableGen$preventChunklandsPortals(WorldAccess world, BlockPos pos, Direction.Axis axis, CallbackInfoReturnable<Optional<NetherPortal>> cir) {
-        if (!UnstableConfig.getInstance().netherportalFarlands && pos.method_10260() >= 12650000 && pos.method_10260() < 12700000) {
+        if (!UnstableConfig.getInstance().netherportalFarlands && pos.getZ() >= 12650000 && pos.getZ() < 12700000) {
             cir.setReturnValue(Optional.empty());
             return;
         }

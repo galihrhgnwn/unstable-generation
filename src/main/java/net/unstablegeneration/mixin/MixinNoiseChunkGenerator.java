@@ -155,15 +155,15 @@ public class MixinNoiseChunkGenerator {
                     double dz = (double)bz - z;
                     double dist = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
                     if (dist <= effectiveCoreR) {
-                        pos.method_10103(localX, by, localZ);
-                        c.method_12010((BlockPos)pos, Blocks.field_37573.method_9564(), 0);
+                        pos.set(localX, by, localZ);
+                        c.setBlockState((BlockPos)pos, Blocks.VERDANT_FROGLIGHT.getDefaultState(), 0);
                         continue;
                     }
                     if (!(dist <= outerR)) continue;
-                    pos.method_10103(localX, by, localZ);
-                    BlockState current = c.method_8320((BlockPos)pos);
-                    if (!current.method_26215() && !current.method_27852(Blocks.field_10357) && !current.method_27852(Blocks.field_10382) && !current.method_27852(Blocks.field_10164)) continue;
-                    c.method_12010((BlockPos)pos, Blocks.field_10357.method_9564(), 0);
+                    pos.set(localX, by, localZ);
+                    BlockState current = c.getBlockState((BlockPos)pos);
+                    if (!current.isAir() && !current.isOf(Blocks.GREEN_STAINED_GLASS) && !current.isOf(Blocks.WATER) && !current.isOf(Blocks.LAVA)) continue;
+                    c.setBlockState((BlockPos)pos, Blocks.GREEN_STAINED_GLASS.getDefaultState(), 0);
                 }
             }
         }
@@ -214,11 +214,11 @@ public class MixinNoiseChunkGenerator {
     private boolean isNetherGenerator() {
         if (this.unstableGen$isNether == null) {
             this.unstableGen$isNether = false;
-            BiomeSource source = ((NoiseChunkGenerator)this).method_12098();
+            BiomeSource source = ((NoiseChunkGenerator)(Object)(Object)this).getBiomeSource();
             if (source instanceof MultiNoiseBiomeSource) {
                 MultiNoiseBiomeSource multi = (MultiNoiseBiomeSource)source;
-                for (RegistryEntry b : multi.method_28443()) {
-                    if (!b.method_40230().isPresent() || !((RegistryKey)b.method_40230().get()).method_29177().method_12832().equals("nether_wastes")) continue;
+                for (RegistryEntry b : multi.getBiomes()) {
+                    if (!b.getKey().isPresent() || !((RegistryKey)b.getKey().get()).getValue().getPath().equals("nether_wastes")) continue;
                     this.unstableGen$isNether = true;
                     break;
                 }
@@ -227,20 +227,20 @@ public class MixinNoiseChunkGenerator {
         return this.unstableGen$isNether;
     }
 
-    @Inject(method={"method_12088"}, at={@At(value="RETURN")}, cancellable=true)
+    @Inject(method={"populateNoise"}, at={@At(value="RETURN")}, cancellable=true)
     private void unstableGen$populateNoise(Blender blender, NoiseConfig noiseConfig, StructureAccessor structureAccessor, Chunk chunk, CallbackInfoReturnable<CompletableFuture<Chunk>> cir) {
-        int bottomY = chunk.method_31607();
-        cir.setReturnValue((Object)((CompletableFuture)cir.getReturnValue()).thenApply(c -> {
+        int bottomY = chunk.getBottomY();
+        cir.setReturnValue(((CompletableFuture<Chunk>)cir.getReturnValue()).thenApply(c -> {
             int x;
             int surfY;
             int gz;
             int gx;
             int z;
             int x2;
-            int botY = c.method_31607();
-            int topY = botY + c.method_31605() - 1;
-            int chkX = c.method_12004().method_8326();
-            int chkZ = c.method_12004().method_8328();
+            int botY = c.getBottomY();
+            int topY = botY + c.getHeight() - 1;
+            int chkX = c.getPos().getStartX();
+            int chkZ = c.getPos().getStartZ();
             if (botY == -64 && topY >= 319 && Math.max(Math.abs(chkX), Math.abs(chkZ)) < 12550000) {
                 BlockPos.Mutable pPos = new BlockPos.Mutable();
                 for (x2 = 0; x2 < 16; ++x2) {
@@ -251,27 +251,27 @@ public class MixinNoiseChunkGenerator {
                         double flatArea = GreatSeaTerrain.noise2D((double)gx / 400.0, (double)gz / 400.0, 54321L);
                         if (!(flatArea > 0.4)) continue;
                         surfY = 250;
-                        pPos.method_10103(x2, surfY, z);
-                        while (surfY > botY && (c.method_8320((BlockPos)pPos).method_26215() || c.method_8320((BlockPos)pPos).method_27852(Blocks.field_10382))) {
-                            pPos.method_10103(x2, --surfY, z);
+                        pPos.set(x2, surfY, z);
+                        while (surfY > botY && (c.getBlockState((BlockPos)pPos).isAir() || c.getBlockState((BlockPos)pPos).isOf(Blocks.WATER))) {
+                            pPos.set(x2, --surfY, z);
                         }
-                        RegistryEntry biome = c.method_16359(x2 / 4, surfY / 4, z / 4);
-                        if (!biome.method_40230().isPresent() || !((RegistryKey)biome.method_40230().get()).method_29177().method_12832().equals("plains")) continue;
+                        RegistryEntry biome = c.getBiomeForNoiseGen(x2 / 4, surfY / 4, z / 4);
+                        if (!biome.getKey().isPresent() || !((RegistryKey)biome.getKey().get()).getValue().getPath().equals("plains")) continue;
                         double localNoise = GreatSeaTerrain.noise2D((double)gx / 150.0, (double)gz / 150.0, 11111L);
                         int targetY = 68 + (int)(localNoise * 5.0);
                         double blend = Math.min((flatArea - 0.4) / 0.2, 1.0);
                         int newSurfY = (int)((double)surfY * (1.0 - blend) + (double)targetY * blend);
                         if (newSurfY < surfY) {
                             for (y = newSurfY + 1; y <= surfY; ++y) {
-                                pPos.method_10103(x2, y, z);
-                                c.method_12010((BlockPos)pPos, Blocks.field_10124.method_9564(), 0);
+                                pPos.set(x2, y, z);
+                                c.setBlockState((BlockPos)pPos, Blocks.AIR.getDefaultState(), 0);
                             }
                             continue;
                         }
                         if (newSurfY <= surfY) continue;
                         for (y = surfY; y <= newSurfY; ++y) {
-                            pPos.method_10103(x2, y, z);
-                            c.method_12010((BlockPos)pPos, Blocks.field_10340.method_9564(), 0);
+                            pPos.set(x2, y, z);
+                            c.setBlockState((BlockPos)pPos, Blocks.STONE.getDefaultState(), 0);
                         }
                     }
                 }
@@ -283,16 +283,16 @@ public class MixinNoiseChunkGenerator {
                         double oakNoise;
                         boolean isUnderworldOak;
                         boolean soul;
-                        gx = c.method_12004().method_8326() + x2;
-                        gz = c.method_12004().method_8328() + z;
+                        gx = c.getPos().getStartX() + x2;
+                        gz = c.getPos().getStartZ() + z;
                         double noise = GreatSeaTerrain.noise2D((double)gx / 120.0, (double)gz / 120.0, 1111L) * 15.0 + GreatSeaTerrain.noise2D((double)gx / 60.0, (double)gz / 60.0, 2222L) * 5.0 + GreatSeaTerrain.noise2D((double)gx / 20.0, (double)gz / 20.0, 3333L) * 2.0;
                         surfY = -150 + (int)noise;
                         int s1 = Math.max(botY, -512);
                         int e1 = Math.min(topY, -1);
                         for (int y = s1; y <= e1; ++y) {
-                            pos.method_10103(x2, y, z);
-                            if (c.method_8320((BlockPos)pos).method_26215()) continue;
-                            c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            pos.set(x2, y, z);
+                            if (c.getBlockState((BlockPos)pos).isAir()) continue;
+                            c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                         }
                         double hugeSoulNoise = GreatSeaTerrain.noise2D((double)gx / 800.0, (double)gz / 800.0, 5555L);
                         boolean isHugeSoulLand = hugeSoulNoise > 0.65;
@@ -303,13 +303,13 @@ public class MixinNoiseChunkGenerator {
                         double mycNoise = GreatSeaTerrain.noise2D((double)gx / 40.0, (double)gz / 40.0, 9999L);
                         boolean isMycelium = mycNoise > 0.75;
                         boolean bl = soul = isHugeSoulLand || isLocalPatch;
-                        BlockState base = isMycelium ? Blocks.field_10402.method_9564() : (soul ? Blocks.field_10114.method_9564() : Blocks.field_37576.method_9564());
+                        BlockState base = isMycelium ? Blocks.MYCELIUM.getDefaultState() : (soul ? Blocks.SOUL_SAND.getDefaultState() : Blocks.MUD.getDefaultState());
                         int s2 = Math.max(botY, -512);
                         int e2 = Math.min(topY, surfY);
                         for (int y = s2; y <= e2; ++y) {
-                            pos.method_10103(x2, y, z);
+                            pos.set(x2, y, z);
                             if (y <= -508) {
-                                c.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                                 continue;
                             }
                             boolean isCave = false;
@@ -339,20 +339,20 @@ public class MixinNoiseChunkGenerator {
                                 boolean bl2 = isCave = isSpaghetti || isCheese || isRavine;
                             }
                             if (isCave) {
-                                c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                 continue;
                             }
-                            c.method_12010((BlockPos)pos, base, 0);
+                            c.setBlockState((BlockPos)pos, base, 0);
                         }
                         if (isMycelium && surfY >= botY && surfY < topY) {
-                            pos.method_10103(x2, surfY, z);
-                            if (c.method_8320((BlockPos)pos).method_27852(Blocks.field_10402)) {
+                            pos.set(x2, surfY, z);
+                            if (c.getBlockState((BlockPos)pos).isOf(Blocks.MYCELIUM)) {
                                 long flowerHash;
                                 Random fRand;
-                                pos.method_10103(x2, surfY + 1, z);
-                                if (c.method_8320((BlockPos)pos).method_26215() && (fRand = new Random(flowerHash = (long)gx * 567891L ^ (long)gz * 987654L)).nextDouble() < 0.15) {
-                                    BlockState flower = fRand.nextBoolean() ? Blocks.field_10182.method_9564() : Blocks.field_10449.method_9564();
-                                    c.method_12010((BlockPos)pos, flower, 0);
+                                pos.set(x2, surfY + 1, z);
+                                if (c.getBlockState((BlockPos)pos).isAir() && (fRand = new Random(flowerHash = (long)gx * 567891L ^ (long)gz * 987654L)).nextDouble() < 0.15) {
+                                    BlockState flower = fRand.nextBoolean() ? Blocks.DANDELION.getDefaultState() : Blocks.POPPY.getDefaultState();
+                                    c.setBlockState((BlockPos)pos, flower, 0);
                                 }
                             }
                         }
@@ -364,14 +364,14 @@ public class MixinNoiseChunkGenerator {
                         for (int ty = 1; ty <= trunkHeight; ++ty) {
                             int treeY = surfY + ty;
                             if (treeY > topY) continue;
-                            pos.method_10103(x2, treeY, z);
-                            c.method_12010((BlockPos)pos, Blocks.field_10431.method_9564(), 0);
+                            pos.set(x2, treeY, z);
+                            c.setBlockState((BlockPos)pos, Blocks.OAK_LOG.getDefaultState(), 0);
                         }
                     }
                 }
-                int startX = c.method_12004().method_8326();
-                int startZ = c.method_12004().method_8328();
-                long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.method_30002().method_8412() : 0L;
+                int startX = c.getPos().getStartX();
+                int startZ = c.getPos().getStartZ();
+                long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.getOverworld().getSeed() : 0L;
                 int cx = Math.floorDiv(startX, 16);
                 int cz = Math.floorDiv(startZ, 16);
                 for (int dcx = -4; dcx <= 4; ++dcx) {
@@ -412,8 +412,8 @@ public class MixinNoiseChunkGenerator {
                     }
                 }
             }
-            int sX = c.method_12004().method_8326();
-            int sZ = c.method_12004().method_8328();
+            int sX = c.getPos().getStartX();
+            int sZ = c.getPos().getStartZ();
             if (Math.max(Math.abs(sX), Math.abs(sZ)) >= 12550000) {
                 BlockPos.Mutable clrPos = new BlockPos.Mutable();
                 for (int x3 = 0; x3 < 16; ++x3) {
@@ -422,18 +422,18 @@ public class MixinNoiseChunkGenerator {
                         int gz2 = sZ + z2;
                         if (Math.max(Math.abs(gx2), Math.abs(gz2)) < 12550821 || gx2 >= 12801940 && gx2 < 12802100 || gx2 >= 12900000 && gx2 <= 12950000) continue;
                         for (int y = botY; y <= topY; ++y) {
-                            clrPos.method_10103(x3, y, z2);
-                            BlockState bs = c.method_8320((BlockPos)clrPos);
-                            if (!bs.method_27852(Blocks.field_10382) && !bs.method_27852(Blocks.field_10164)) continue;
-                            c.method_12010((BlockPos)clrPos, Blocks.field_10124.method_9564(), 0);
+                            clrPos.set(x3, y, z2);
+                            BlockState bs = c.getBlockState((BlockPos)clrPos);
+                            if (!bs.isOf(Blocks.WATER) && !bs.isOf(Blocks.LAVA)) continue;
+                            c.setBlockState((BlockPos)clrPos, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }
             }
-            int startX = c.method_12004().method_8326();
-            int startZ = c.method_12004().method_8328();
-            int endX = c.method_12004().method_8327();
-            int endZ = c.method_12004().method_8329();
+            int startX = c.getPos().getStartX();
+            int startZ = c.getPos().getStartZ();
+            int endX = c.getPos().getEndX();
+            int endZ = c.getPos().getEndZ();
             if (startX >= 12802100 || startZ >= 17550821 || endX >= 12802100 || endZ >= 17550821) {
                 long clusterZ;
                 long clusterX;
@@ -453,26 +453,26 @@ public class MixinNoiseChunkGenerator {
                                 int mx = (gx3 % 6 + 6) % 6;
                                 int mz = (gz3 % 6 + 6) % 6;
                                 for (int y = botY; y <= topY; ++y) {
-                                    pos.method_10103(x4, y, z3);
+                                    pos.set(x4, y, z3);
                                     if (y <= 252) {
                                         int my = (y % 6 + 6) % 6;
                                         if (mx == 0 && my == 0 && mz == 0) {
-                                            c.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                            c.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                             continue;
                                         }
-                                        if (c.method_8320((BlockPos)pos).method_26215()) continue;
-                                        c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        if (c.getBlockState((BlockPos)pos).isAir()) continue;
+                                        c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
-                                    if (c.method_8320((BlockPos)pos).method_26215()) continue;
-                                    c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    if (c.getBlockState((BlockPos)pos).isAir()) continue;
+                                    c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                 }
                                 continue;
                             }
                             for (int y = botY; y <= topY; ++y) {
-                                pos.method_10103(x4, y, z3);
-                                if (c.method_8320((BlockPos)pos).method_26215()) continue;
-                                c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                pos.set(x4, y, z3);
+                                if (c.getBlockState((BlockPos)pos).isAir()) continue;
+                                c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             }
                             continue;
                         }
@@ -486,14 +486,14 @@ public class MixinNoiseChunkGenerator {
                         int mx = (dx % 6 + 6) % 6;
                         int mz = (dz % spacing + spacing) % spacing;
                         for (int y = botY; y <= topY; ++y) {
-                            pos.method_10103(x4, y, z3);
+                            pos.set(x4, y, z3);
                             int my = ((y - 102) % spacing + spacing) % spacing;
                             if (mx == 0 && my == 0 && mz == 0) {
-                                c.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                 continue;
                             }
-                            if (c.method_8320((BlockPos)pos).method_26215()) continue;
-                            c.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            if (c.getBlockState((BlockPos)pos).isAir()) continue;
+                            c.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }
@@ -503,10 +503,10 @@ public class MixinNoiseChunkGenerator {
                     UnstableGenerationMod.SERVER_TASKS.offer(() -> {
                         ServerWorld w;
                         MinecraftServer server = UnstableGenerationMod.CACHED_SERVER;
-                        if (server != null && (w = server.method_3847(World.field_25179)) != null) {
+                        if (server != null && (w = server.getWorld(World.OVERWORLD)) != null) {
                             String cmd = String.format("place structure minecraft:desert_pyramid %d 253 %d", px, pz);
                             try {
-                                server.method_3734().method_9235().execute(cmd, (Object)server.method_3739().method_9227(w).method_9217());
+                                server.getCommandManager().getDispatcher().execute(cmd, server.getCommandSource().withWorld(w).withSilent());
                             }
                             catch (Exception e) {
                                 UnstableGenerationMod.LOGGER.error("Failed to place pyramid", (Throwable)e);
@@ -522,26 +522,26 @@ public class MixinNoiseChunkGenerator {
                         int gx4 = startX + x;
                         int gz4 = startZ + z4;
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x, y, z4);
-                            BlockState bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_26215() || bs.method_27852(Blocks.field_10382) || bs.method_27852(Blocks.field_10164)) continue;
-                            pos2.method_10103(x, y + 1, z4);
-                            BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                            boolean isExposed = above.method_26215();
-                            pos2.method_10103(x, y, z4);
-                            if (!isExposed || !bs.method_27852(Blocks.field_10340)) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10219.method_9564(), 0);
+                            pos2.set(x, y, z4);
+                            BlockState bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isAir() || bs.isOf(Blocks.WATER) || bs.isOf(Blocks.LAVA)) continue;
+                            pos2.set(x, y + 1, z4);
+                            BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                            boolean isExposed = above.isAir();
+                            pos2.set(x, y, z4);
+                            if (!isExposed || !bs.isOf(Blocks.STONE)) continue;
+                            c.setBlockState((BlockPos)pos2, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                             long h = (long)gx4 * 73856093L ^ (long)y * 19349663L ^ (long)gz4 * 83492791L;
                             double rand = (double)(h & Integer.MAX_VALUE) / 2.147483647E9;
                             if (rand < 0.02) {
-                                pos2.method_10103(x, y + 1, z4);
-                                c.method_12010((BlockPos)pos2, rand < 0.01 ? Blocks.field_10182.method_9564() : Blocks.field_10449.method_9564(), 0);
+                                pos2.set(x, y + 1, z4);
+                                c.setBlockState((BlockPos)pos2, rand < 0.01 ? Blocks.DANDELION.getDefaultState() : Blocks.POPPY.getDefaultState(), 0);
                             }
                             for (int dy = 1; dy <= 3; ++dy) {
                                 if (y - dy < botY) continue;
-                                pos2.method_10103(x, y - dy, z4);
-                                if (!c.method_8320((BlockPos)pos2).method_27852(Blocks.field_10340)) continue;
-                                c.method_12010((BlockPos)pos2, Blocks.field_10566.method_9564(), 0);
+                                pos2.set(x, y - dy, z4);
+                                if (!c.getBlockState((BlockPos)pos2).isOf(Blocks.STONE)) continue;
+                                c.setBlockState((BlockPos)pos2, Blocks.DIRT.getDefaultState(), 0);
                             }
                         }
                     }
@@ -562,21 +562,21 @@ public class MixinNoiseChunkGenerator {
                         double ridgeCombined = Math.pow(ridge1, 1.5) * 65.0 + Math.pow(ridge2, 1.5) * 20.0 + ridge3 * 8.0;
                         int surfY2 = 64 + (int)ridgeCombined;
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x, y, z5);
+                            pos2.set(x, y, z5);
                             if (y <= surfY2) {
                                 if (y == surfY2) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10102.method_9564(), 0);
+                                    c.setBlockState((BlockPos)pos2, Blocks.SAND.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= surfY2 - 4) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_9979.method_9564(), 0);
+                                    c.setBlockState((BlockPos)pos2, Blocks.SANDSTONE.getDefaultState(), 0);
                                     continue;
                                 }
-                                c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
                                 continue;
                             }
-                            if (c.method_8320((BlockPos)pos2).method_26215() || c.method_8320((BlockPos)pos2).method_27852(Blocks.field_10382)) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            if (c.getBlockState((BlockPos)pos2).isAir() || c.getBlockState((BlockPos)pos2).isOf(Blocks.WATER)) continue;
+                            c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }
@@ -586,28 +586,28 @@ public class MixinNoiseChunkGenerator {
                 for (x = 0; x < 16; ++x) {
                     for (int z6 = 0; z6 < 16; ++z6) {
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x, y, z6);
-                            BlockState bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_27852(Blocks.field_10340)) {
-                                pos2.method_10103(x, y + 1, z6);
-                                BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                                pos2.method_10103(x, y, z6);
-                                if (above.method_26215()) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10102.method_9564(), 0);
+                            pos2.set(x, y, z6);
+                            BlockState bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isOf(Blocks.STONE)) {
+                                pos2.set(x, y + 1, z6);
+                                BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                                pos2.set(x, y, z6);
+                                if (above.isAir()) {
+                                    c.setBlockState((BlockPos)pos2, Blocks.SAND.getDefaultState(), 0);
                                     continue;
                                 }
-                                c.method_12010((BlockPos)pos2, Blocks.field_9979.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.SANDSTONE.getDefaultState(), 0);
                                 continue;
                             }
-                            if (!bs.method_27852(Blocks.field_10219) && !bs.method_27852(Blocks.field_10566)) continue;
-                            pos2.method_10103(x, y + 1, z6);
-                            BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                            pos2.method_10103(x, y, z6);
-                            if (above.method_26215()) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10102.method_9564(), 0);
+                            if (!bs.isOf(Blocks.GRASS_BLOCK) && !bs.isOf(Blocks.DIRT)) continue;
+                            pos2.set(x, y + 1, z6);
+                            BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                            pos2.set(x, y, z6);
+                            if (above.isAir()) {
+                                c.setBlockState((BlockPos)pos2, Blocks.SAND.getDefaultState(), 0);
                                 continue;
                             }
-                            c.method_12010((BlockPos)pos2, Blocks.field_9979.method_9564(), 0);
+                            c.setBlockState((BlockPos)pos2, Blocks.SANDSTONE.getDefaultState(), 0);
                         }
                     }
                 }
@@ -627,36 +627,36 @@ public class MixinNoiseChunkGenerator {
                         h *= -7723592293110705685L;
                         h ^= h >>> 33;
                         int biomeIdx = (int)(Math.abs(h) % 20L);
-                        BlockState topBlock = Blocks.field_10219.method_9564();
-                        BlockState underBlock = Blocks.field_10566.method_9564();
+                        BlockState topBlock = Blocks.GRASS_BLOCK.getDefaultState();
+                        BlockState underBlock = Blocks.DIRT.getDefaultState();
                         if (biomeIdx == 8) {
-                            topBlock = Blocks.field_10102.method_9564();
-                            underBlock = Blocks.field_9979.method_9564();
+                            topBlock = Blocks.SAND.getDefaultState();
+                            underBlock = Blocks.SANDSTONE.getDefaultState();
                         } else if (biomeIdx == 9 || biomeIdx == 19) {
-                            topBlock = Blocks.field_10534.method_9564();
-                            underBlock = Blocks.field_10415.method_9564();
+                            topBlock = Blocks.RED_SAND.getDefaultState();
+                            underBlock = Blocks.TERRACOTTA.getDefaultState();
                         } else if (biomeIdx == 5 || biomeIdx == 6) {
-                            topBlock = Blocks.field_10491.method_9564();
-                            underBlock = Blocks.field_10566.method_9564();
+                            topBlock = Blocks.SNOW_BLOCK.getDefaultState();
+                            underBlock = Blocks.DIRT.getDefaultState();
                         } else if (biomeIdx == 17) {
-                            topBlock = Blocks.field_10402.method_9564();
-                            underBlock = Blocks.field_10566.method_9564();
+                            topBlock = Blocks.MYCELIUM.getDefaultState();
+                            underBlock = Blocks.DIRT.getDefaultState();
                         }
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x, y, z7);
-                            BlockState bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_26215() || bs.method_27852(Blocks.field_10382)) continue;
-                            pos2.method_10103(x, y + 1, z7);
-                            BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                            boolean isExposed = above.method_26215() || above.method_27852(Blocks.field_10382);
-                            pos2.method_10103(x, y, z7);
-                            if (!isExposed || !bs.method_27852(Blocks.field_10340)) continue;
-                            c.method_12010((BlockPos)pos2, topBlock, 0);
+                            pos2.set(x, y, z7);
+                            BlockState bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isAir() || bs.isOf(Blocks.WATER)) continue;
+                            pos2.set(x, y + 1, z7);
+                            BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                            boolean isExposed = above.isAir() || above.isOf(Blocks.WATER);
+                            pos2.set(x, y, z7);
+                            if (!isExposed || !bs.isOf(Blocks.STONE)) continue;
+                            c.setBlockState((BlockPos)pos2, topBlock, 0);
                             for (int dy = 1; dy <= 2; ++dy) {
                                 if (y - dy < botY) continue;
-                                pos2.method_10103(x, y - dy, z7);
-                                if (!c.method_8320((BlockPos)pos2).method_27852(Blocks.field_10340)) continue;
-                                c.method_12010((BlockPos)pos2, underBlock, 0);
+                                pos2.set(x, y - dy, z7);
+                                if (!c.getBlockState((BlockPos)pos2).isOf(Blocks.STONE)) continue;
+                                c.setBlockState((BlockPos)pos2, underBlock, 0);
                             }
                         }
                     }
@@ -670,14 +670,14 @@ public class MixinNoiseChunkGenerator {
                         int gz7 = startZ + z8;
                         if (gx7 >= 12801940 && gx7 < 12802100) {
                             for (int y = topY; y >= botY; --y) {
-                                pos2.method_10103(x, y, z8);
+                                pos2.set(x, y, z8);
                                 if (y >= 60 && y <= 62) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10382.method_9564(), 0);
+                                    c.setBlockState((BlockPos)pos2, Blocks.WATER.getDefaultState(), 0);
                                     continue;
                                 }
-                                BlockState bs = c.method_8320((BlockPos)pos2);
-                                if (bs.method_26215()) continue;
-                                c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                                BlockState bs = c.getBlockState((BlockPos)pos2);
+                                if (bs.isAir()) continue;
+                                c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                             }
                             continue;
                         }
@@ -695,18 +695,18 @@ public class MixinNoiseChunkGenerator {
                         hd *= -7723592293110705685L;
                         hd ^= hd >>> 33;
                         int biomeIdx = (int)(Math.abs(hd) % 20L);
-                        BlockState topBlock = Blocks.field_10219.method_9564();
-                        BlockState fillBlock = Blocks.field_10340.method_9564();
+                        BlockState topBlock = Blocks.GRASS_BLOCK.getDefaultState();
+                        BlockState fillBlock = Blocks.STONE.getDefaultState();
                         if (biomeIdx == 8) {
-                            topBlock = Blocks.field_10102.method_9564();
-                            fillBlock = Blocks.field_9979.method_9564();
+                            topBlock = Blocks.SAND.getDefaultState();
+                            fillBlock = Blocks.SANDSTONE.getDefaultState();
                         } else if (biomeIdx == 9 || biomeIdx == 19) {
-                            topBlock = Blocks.field_10534.method_9564();
-                            fillBlock = Blocks.field_10415.method_9564();
+                            topBlock = Blocks.RED_SAND.getDefaultState();
+                            fillBlock = Blocks.TERRACOTTA.getDefaultState();
                         } else if (biomeIdx == 5 || biomeIdx == 6) {
-                            topBlock = Blocks.field_10491.method_9564();
+                            topBlock = Blocks.SNOW_BLOCK.getDefaultState();
                         } else if (biomeIdx == 17) {
-                            topBlock = Blocks.field_10402.method_9564();
+                            topBlock = Blocks.MYCELIUM.getDefaultState();
                         }
                         int repeatedX = 12799984 + (gx7 & 0xF);
                         double tH = (double)(hd & Integer.MAX_VALUE) / 2.147483647E9;
@@ -749,17 +749,17 @@ public class MixinNoiseChunkGenerator {
                         for (int y = topY; y >= botY; --y) {
                             double rand;
                             boolean inTerrain;
-                            pos2.method_10103(x, y, z8);
-                            BlockState bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_27852(Blocks.field_10164)) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            pos2.set(x, y, z8);
+                            BlockState bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isOf(Blocks.LAVA)) {
+                                c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                                 prevWasTop = false;
                                 continue;
                             }
                             boolean bl = inTerrain = y <= (int)terrainHeight;
                             if (!inTerrain) {
-                                if (!bs.method_26215()) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                                if (!bs.isAir()) {
+                                    c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                                 }
                                 prevWasTop = false;
                                 continue;
@@ -778,22 +778,22 @@ public class MixinNoiseChunkGenerator {
                             bh ^= bh >>> 13;
                             bh *= 3266489909L;
                             if ((rand = (double)((bh ^= bh >>> 16) & Integer.MAX_VALUE) / 2.147483647E9) >= survivalProb) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                                 prevWasTop = false;
                                 continue;
                             }
                             if (!prevWasTop) {
-                                c.method_12010((BlockPos)pos2, topBlock, 0);
+                                c.setBlockState((BlockPos)pos2, topBlock, 0);
                                 prevWasTop = true;
                                 continue;
                             }
-                            c.method_12010((BlockPos)pos2, fillBlock, 0);
+                            c.setBlockState((BlockPos)pos2, fillBlock, 0);
                         }
                     }
                 }
             }
-            int flStartZ = c.method_12004().method_8328();
-            int flEndZ = c.method_12004().method_8329();
+            int flStartZ = c.getPos().getStartZ();
+            int flEndZ = c.getPos().getEndZ();
             if (flEndZ <= -17550000) {
                 BlockPos.Mutable pos2 = new BlockPos.Mutable();
                 for (int x5 = 0; x5 < 16; ++x5) {
@@ -802,20 +802,20 @@ public class MixinNoiseChunkGenerator {
                         int y;
                         int topSolid = Integer.MIN_VALUE;
                         for (y = topY; y >= botY; --y) {
-                            pos2.method_10103(x5, y, z9);
-                            bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_26215() || bs.method_27852(Blocks.field_10382) || bs.method_27852(Blocks.field_10164)) continue;
+                            pos2.set(x5, y, z9);
+                            bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isAir() || bs.isOf(Blocks.WATER) || bs.isOf(Blocks.LAVA)) continue;
                             topSolid = y;
                             break;
                         }
                         if (topSolid == Integer.MIN_VALUE) continue;
-                        pos2.method_10103(x5, topSolid, z9);
-                        c.method_12010((BlockPos)pos2, Blocks.field_10491.method_9564(), 0);
+                        pos2.set(x5, topSolid, z9);
+                        c.setBlockState((BlockPos)pos2, Blocks.SNOW_BLOCK.getDefaultState(), 0);
                         for (y = topSolid + 1; y <= topY; ++y) {
-                            pos2.method_10103(x5, y, z9);
-                            bs = c.method_8320((BlockPos)pos2);
-                            if (!bs.method_27852(Blocks.field_10477) && !bs.method_27852(Blocks.field_10491) && !bs.method_27852(Blocks.field_10295) && !bs.method_27852(Blocks.field_10225) && !bs.method_27852(Blocks.field_10384) && bs.method_26215()) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            pos2.set(x5, y, z9);
+                            bs = c.getBlockState((BlockPos)pos2);
+                            if (!bs.isOf(Blocks.SNOW) && !bs.isOf(Blocks.SNOW_BLOCK) && !bs.isOf(Blocks.ICE) && !bs.isOf(Blocks.PACKED_ICE) && !bs.isOf(Blocks.BLUE_ICE) && bs.isAir()) continue;
+                            c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }
@@ -825,70 +825,70 @@ public class MixinNoiseChunkGenerator {
                 for (int x6 = 0; x6 < 16; ++x6) {
                     for (int z10 = 0; z10 < 16; ++z10) {
                         boolean isExposed;
-                        int gx8 = c.method_12004().method_8326() + x6;
+                        int gx8 = c.getPos().getStartX() + x6;
                         int gz8 = startZ + z10;
                         if (gz8 >= 12552000 && gz8 < 12555000) {
                             for (int y = topY; y >= botY; --y) {
                                 long fh;
                                 double frand;
-                                pos2.method_10103(x6, y, z10);
-                                BlockState bs = c.method_8320((BlockPos)pos2);
-                                if (bs.method_27852(Blocks.field_10382)) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
-                                    bs = Blocks.field_10340.method_9564();
+                                pos2.set(x6, y, z10);
+                                BlockState bs = c.getBlockState((BlockPos)pos2);
+                                if (bs.isOf(Blocks.WATER)) {
+                                    c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
+                                    bs = Blocks.STONE.getDefaultState();
                                 }
-                                if (bs.method_26215()) continue;
-                                pos2.method_10103(x6, y + 1, z10);
-                                BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                                isExposed = above.method_26215();
-                                pos2.method_10103(x6, y, z10);
-                                if (!isExposed || !bs.method_27852(Blocks.field_10340)) continue;
-                                c.method_12010((BlockPos)pos2, Blocks.field_28681.method_9564(), 0);
-                                if (c.method_8320((BlockPos)pos2).method_27852(Blocks.field_28681) && (frand = (double)(Math.abs(fh = (long)gx8 * 31298711L ^ (long)gz8 * 116129781L) % 100L) / 100.0) < 0.6) {
-                                    pos2.method_10103(x6, y + 1, z10);
-                                    BlockState flower = frand < 0.2 ? Blocks.field_10554.method_9564() : (frand < 0.4 ? Blocks.field_10226.method_9564() : Blocks.field_10182.method_9564());
-                                    c.method_12010((BlockPos)pos2, flower, 0);
+                                if (bs.isAir()) continue;
+                                pos2.set(x6, y + 1, z10);
+                                BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                                isExposed = above.isAir();
+                                pos2.set(x6, y, z10);
+                                if (!isExposed || !bs.isOf(Blocks.STONE)) continue;
+                                c.setBlockState((BlockPos)pos2, Blocks.MOSS_BLOCK.getDefaultState(), 0);
+                                if (c.getBlockState((BlockPos)pos2).isOf(Blocks.MOSS_BLOCK) && (frand = (double)(Math.abs(fh = (long)gx8 * 31298711L ^ (long)gz8 * 116129781L) % 100L) / 100.0) < 0.6) {
+                                    pos2.set(x6, y + 1, z10);
+                                    BlockState flower = frand < 0.2 ? Blocks.OXEYE_DAISY.getDefaultState() : (frand < 0.4 ? Blocks.ALLIUM.getDefaultState() : Blocks.DANDELION.getDefaultState());
+                                    c.setBlockState((BlockPos)pos2, flower, 0);
                                 }
                                 for (int dy = 1; dy <= 3; ++dy) {
                                     if (y - dy < botY) continue;
-                                    pos2.method_10103(x6, y - dy, z10);
-                                    if (!c.method_8320((BlockPos)pos2).method_27852(Blocks.field_10340)) continue;
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10566.method_9564(), 0);
+                                    pos2.set(x6, y - dy, z10);
+                                    if (!c.getBlockState((BlockPos)pos2).isOf(Blocks.STONE)) continue;
+                                    c.setBlockState((BlockPos)pos2, Blocks.DIRT.getDefaultState(), 0);
                                 }
                             }
                         }
                         if (gz8 < 12556000 || gz8 >= 12558000) continue;
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x6, y, z10);
-                            BlockState bs = c.method_8320((BlockPos)pos2);
-                            if (bs.method_27852(Blocks.field_10382)) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
-                                bs = Blocks.field_10340.method_9564();
+                            pos2.set(x6, y, z10);
+                            BlockState bs = c.getBlockState((BlockPos)pos2);
+                            if (bs.isOf(Blocks.WATER)) {
+                                c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
+                                bs = Blocks.STONE.getDefaultState();
                             }
-                            if (bs.method_26215()) continue;
-                            pos2.method_10103(x6, y + 1, z10);
-                            BlockState above = y == topY ? Blocks.field_10124.method_9564() : c.method_8320((BlockPos)pos2);
-                            isExposed = above.method_26215();
-                            pos2.method_10103(x6, y, z10);
-                            if (!isExposed || !bs.method_27852(Blocks.field_10340)) continue;
+                            if (bs.isAir()) continue;
+                            pos2.set(x6, y + 1, z10);
+                            BlockState above = y == topY ? Blocks.AIR.getDefaultState() : c.getBlockState((BlockPos)pos2);
+                            isExposed = above.isAir();
+                            pos2.set(x6, y, z10);
+                            if (!isExposed || !bs.isOf(Blocks.STONE)) continue;
                             double netherrackNoise = Math.sin((double)gx8 * 0.1) * Math.sin((double)gz8 * 0.1);
                             if (netherrackNoise > 0.4) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10515.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.NETHERRACK.getDefaultState(), 0);
                             } else {
-                                c.method_12010((BlockPos)pos2, Blocks.field_22120.method_9564(), 0);
-                                pos2.method_10103(x6, y + 1, z10);
+                                c.setBlockState((BlockPos)pos2, Blocks.CRIMSON_NYLIUM.getDefaultState(), 0);
+                                pos2.set(x6, y + 1, z10);
                                 long rh = (long)gx8 * 31298711L ^ (long)gz8 * 116129781L;
                                 double rrand = (double)(Math.abs(rh) % 100L) / 100.0;
                                 if (rrand < 0.6) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_22125.method_9564(), 0);
+                                    c.setBlockState((BlockPos)pos2, Blocks.CRIMSON_ROOTS.getDefaultState(), 0);
                                 }
-                                pos2.method_10103(x6, y, z10);
+                                pos2.set(x6, y, z10);
                             }
                             for (int dy = 1; dy <= 3; ++dy) {
                                 if (y - dy < botY) continue;
-                                pos2.method_10103(x6, y - dy, z10);
-                                if (!c.method_8320((BlockPos)pos2).method_27852(Blocks.field_10340)) continue;
-                                c.method_12010((BlockPos)pos2, Blocks.field_10515.method_9564(), 0);
+                                pos2.set(x6, y - dy, z10);
+                                if (!c.getBlockState((BlockPos)pos2).isOf(Blocks.STONE)) continue;
+                                c.setBlockState((BlockPos)pos2, Blocks.NETHERRACK.getDefaultState(), 0);
                             }
                         }
                     }
@@ -912,28 +912,28 @@ public class MixinNoiseChunkGenerator {
                         boolean inValley = Math.abs(gz9) < 64;
                         int surfY3 = inValley ? 246 : 256;
                         for (y = botY; y <= topY; ++y) {
-                            pos2.method_10103(x7, y, z11);
-                            if (c.method_8320((BlockPos)pos2).method_26215()) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            pos2.set(x7, y, z11);
+                            if (c.getBlockState((BlockPos)pos2).isAir()) continue;
+                            c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                         }
                         for (y = botY; y <= surfY3; ++y) {
-                            pos2.method_10103(x7, y, z11);
+                            pos2.set(x7, y, z11);
                             int depth = surfY3 - y;
                             int cycle = depth % 20;
                             if (cycle == 0) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10219.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                 continue;
                             }
                             if (cycle == 1 || cycle == 2) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10566.method_9564(), 0);
+                                c.setBlockState((BlockPos)pos2, Blocks.DIRT.getDefaultState(), 0);
                                 continue;
                             }
                             if (cycle != 3 && cycle != 4) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
+                            c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
                         }
                         if (inValley || biomeSlot != 4) continue;
-                        pos2.method_10103(x7, surfY3 + 1, z11);
-                        c.method_12010((BlockPos)pos2, Blocks.field_10477.method_9564(), 0);
+                        pos2.set(x7, surfY3 + 1, z11);
+                        c.setBlockState((BlockPos)pos2, Blocks.SNOW.getDefaultState(), 0);
                     }
                 }
                 boolean bl = chunkInValley = Math.abs(startZ + 8) < 64;
@@ -950,44 +950,44 @@ public class MixinNoiseChunkGenerator {
                             switch (biomeSlot) {
                                 case 0: {
                                     trunkHeight = 6;
-                                    logBlock = Blocks.field_10511.method_9564();
-                                    leafBlock = Blocks.field_10539.method_9564();
+                                    logBlock = Blocks.BIRCH_LOG.getDefaultState();
+                                    leafBlock = Blocks.BIRCH_LEAVES.getDefaultState();
                                     break;
                                 }
                                 case 1: {
                                     trunkHeight = 5;
-                                    logBlock = Blocks.field_42729.method_9564();
-                                    leafBlock = Blocks.field_42731.method_9564();
+                                    logBlock = Blocks.CHERRY_LOG.getDefaultState();
+                                    leafBlock = Blocks.CHERRY_LEAVES.getDefaultState();
                                     break;
                                 }
                                 case 2: {
                                     trunkHeight = 5;
-                                    logBlock = Blocks.field_10010.method_9564();
-                                    leafBlock = Blocks.field_10035.method_9564();
+                                    logBlock = Blocks.DARK_OAK_LOG.getDefaultState();
+                                    leafBlock = Blocks.DARK_OAK_LEAVES.getDefaultState();
                                     break;
                                 }
                                 case 3: {
                                     trunkHeight = 5;
-                                    logBlock = Blocks.field_10431.method_9564();
-                                    leafBlock = Blocks.field_10503.method_9564();
+                                    logBlock = Blocks.OAK_LOG.getDefaultState();
+                                    leafBlock = Blocks.OAK_LEAVES.getDefaultState();
                                     break;
                                 }
                                 default: {
                                     trunkHeight = 7;
-                                    logBlock = Blocks.field_10037.method_9564();
-                                    leafBlock = Blocks.field_9988.method_9564();
+                                    logBlock = Blocks.SPRUCE_LOG.getDefaultState();
+                                    leafBlock = Blocks.SPRUCE_LEAVES.getDefaultState();
                                     break;
                                 }
                             }
                         } else {
                             trunkHeight = 5;
-                            logBlock = Blocks.field_10431.method_9564();
-                            leafBlock = Blocks.field_10503.method_9564();
+                            logBlock = Blocks.OAK_LOG.getDefaultState();
+                            leafBlock = Blocks.OAK_LEAVES.getDefaultState();
                         }
                         for (int ty = 0; ty < trunkHeight; ++ty) {
                             if (treeSurfY + ty > topY) continue;
-                            pos2.method_10103(treeX, treeSurfY + ty, treeZ);
-                            c.method_12010((BlockPos)pos2, logBlock, 0);
+                            pos2.set(treeX, treeSurfY + ty, treeZ);
+                            c.setBlockState((BlockPos)pos2, logBlock, 0);
                         }
                         int topTrunk = treeSurfY + trunkHeight;
                         for (int lx = -2; lx <= 2; ++lx) {
@@ -998,9 +998,9 @@ public class MixinNoiseChunkGenerator {
                                     int bz = treeZ + lz;
                                     int by = topTrunk + ly;
                                     if (bx < 0 || bx >= 16 || bz < 0 || bz >= 16 || by > topY || by < botY || lx == 0 && lz == 0 && ly < 0 || (dist = Math.abs(lx) + Math.abs(ly) + Math.abs(lz)) > 4) continue;
-                                    pos2.method_10103(bx, by, bz);
-                                    if (!c.method_8320((BlockPos)pos2).method_26215()) continue;
-                                    c.method_12010((BlockPos)pos2, leafBlock, 0);
+                                    pos2.set(bx, by, bz);
+                                    if (!c.getBlockState((BlockPos)pos2).isAir()) continue;
+                                    c.setBlockState((BlockPos)pos2, leafBlock, 0);
                                 }
                             }
                         }
@@ -1008,7 +1008,7 @@ public class MixinNoiseChunkGenerator {
                 }
             }
             if (startX >= 12570000 && startX < 12573000) {
-                long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.method_30002().method_8412() : 0L;
+                long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.getOverworld().getSeed() : 0L;
                 BlockPos.Mutable pos2 = new BlockPos.Mutable();
                 for (int x8 = 0; x8 < 16; ++x8) {
                     int gx9 = startX + x8;
@@ -1020,10 +1020,10 @@ public class MixinNoiseChunkGenerator {
                         double m1 = GreatSeaTerrain.noise2D((double)gx9 * 0.01, (double)gz10 * 0.01, 0x1E61L ^ worldSeed);
                         boolean wasAir = true;
                         for (int y = topY; y >= botY; --y) {
-                            pos2.method_10103(x8, y, z12);
+                            pos2.set(x8, y, z12);
                             if (y <= -50) {
-                                if (!c.method_8320((BlockPos)pos2).method_26215()) {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                                if (!c.getBlockState((BlockPos)pos2).isAir()) {
+                                    c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                                 }
                                 wasAir = true;
                                 continue;
@@ -1034,26 +1034,26 @@ public class MixinNoiseChunkGenerator {
                             if ((double)y <= h && mask > 0.4) {
                                 if (y > -45) {
                                     if (wasAir) {
-                                        c.method_12010((BlockPos)pos2, Blocks.field_10219.method_9564(), 0);
+                                        c.setBlockState((BlockPos)pos2, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                     } else {
                                         boolean wasTopRecent;
                                         double m2_u = GreatSeaTerrain.noise2D((double)gx9 * 0.02, (double)(y + 3) * 0.05, 0x1A0AL ^ worldSeed);
                                         double m3_u = GreatSeaTerrain.noise2D((double)gz10 * 0.02, (double)(y + 3) * 0.05, 0x15B3L ^ worldSeed);
                                         boolean bl = wasTopRecent = (double)(y + 3) > h || m1 + m2_u + m3_u <= 0.4;
                                         if (wasTopRecent) {
-                                            c.method_12010((BlockPos)pos2, Blocks.field_10566.method_9564(), 0);
+                                            c.setBlockState((BlockPos)pos2, Blocks.DIRT.getDefaultState(), 0);
                                         } else {
-                                            c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
+                                            c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
                                         }
                                     }
                                 } else {
-                                    c.method_12010((BlockPos)pos2, Blocks.field_10340.method_9564(), 0);
+                                    c.setBlockState((BlockPos)pos2, Blocks.STONE.getDefaultState(), 0);
                                 }
                                 wasAir = false;
                                 continue;
                             }
-                            if (!c.method_8320((BlockPos)pos2).method_26215()) {
-                                c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            if (!c.getBlockState((BlockPos)pos2).isAir()) {
+                                c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                             }
                             wasAir = true;
                         }
@@ -1067,9 +1067,9 @@ public class MixinNoiseChunkGenerator {
                         int gx10 = startX + x9;
                         if (gx10 < 12900000 || gx10 > 12950000) continue;
                         for (int y = botY; y < -50; ++y) {
-                            pos2.method_10103(x9, y, z13);
-                            if (c.method_8320((BlockPos)pos2).method_26215()) continue;
-                            c.method_12010((BlockPos)pos2, Blocks.field_10124.method_9564(), 0);
+                            pos2.set(x9, y, z13);
+                            if (c.getBlockState((BlockPos)pos2).isAir()) continue;
+                            c.setBlockState((BlockPos)pos2, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }

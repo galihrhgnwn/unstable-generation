@@ -24,22 +24,22 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record RadiusCheck(int radius) implements DensityFunction.Base
 {
-    public static final MapCodec<RadiusCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)Codec.INT.fieldOf("radius").forGetter(RadiusCheck::radius)).apply((Applicative)instance, RadiusCheck::new));
-    public static final CodecHolder<RadiusCheck> CODEC_HOLDER = CodecHolder.method_42116(AXIS_VALUE_CODEC);
+    public static final MapCodec<RadiusCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Codec.INT.fieldOf("radius").forGetter(RadiusCheck::radius)).apply(instance, RadiusCheck::new));
+    public static final CodecHolder<RadiusCheck> CODEC_HOLDER = CodecHolder.of(AXIS_VALUE_CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
-        return Math.max(Math.abs(pos.comp_371()), Math.abs(pos.comp_373())) >= this.radius ? 1.0 : 0.0;
+    public double sample(DensityFunction.NoisePos pos) {
+        return Math.max(Math.abs(pos.blockX()), Math.abs(pos.blockZ())) >= this.radius ? 1.0 : 0.0;
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 
-    public double comp_377() {
+    public double minValue() {
         return 0.0;
     }
 
-    public double comp_378() {
+    public double maxValue() {
         return 1.0;
     }
 }

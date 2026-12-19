@@ -32,38 +32,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value={ServerPlayerEntity.class})
 public class MixinServerPlayerEntity {
     @Shadow
-    public ServerPlayerInteractionManager field_13974;
+    public ServerPlayerInteractionManager interactionManager;
     @Unique
     private boolean unstableGen$wasInUnderworld = false;
     @Shadow
-    private int field_44990;
+    private int viewDistance;
 
-    @Inject(method={"method_52371"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getViewDistance"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$overrideViewDistanceInMist(CallbackInfoReturnable<Integer> cir) {
-        ServerPlayerEntity player = (ServerPlayerEntity)this;
-        double z = player.method_23321();
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
+        double z = player.getZ();
         if (z >= -200000.0 && z <= -100000.0) {
-            cir.setReturnValue((Object)MistConfig.mistChunks);
+            cir.setReturnValue(MistConfig.mistChunks);
         }
     }
 
-    @Inject(method={"method_5773"}, at={@At(value="TAIL")})
+    @Inject(method={"tick"}, at={@At(value="TAIL")})
     private void unstableGen$tickUnderworldGamemode(CallbackInfo ci) {
         boolean inUnderworld;
-        ServerPlayerEntity player = (ServerPlayerEntity)this;
-        if (this.field_13974.method_14268() || player.method_7325()) {
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
+        if (this.interactionManager.isCreative() || player.isSpectator()) {
             return;
         }
-        boolean isNether = player.method_51469().method_27983() == World.field_25180;
-        boolean bl = inUnderworld = isNether && player.method_23318() <= -100.0;
+        boolean isNether = player.getEntityWorld().getRegistryKey() == World.NETHER;
+        boolean bl = inUnderworld = isNether && player.getY() <= -100.0;
         if (inUnderworld) {
-            if (this.field_13974.method_14257() != GameMode.field_9216) {
-                player.method_7336(GameMode.field_9216);
+            if (this.interactionManager.getGameMode() != GameMode.ADVENTURE) {
+                player.changeGameMode(GameMode.ADVENTURE);
             }
             this.unstableGen$wasInUnderworld = true;
         } else if (this.unstableGen$wasInUnderworld) {
-            if (this.field_13974.method_14257() == GameMode.field_9216) {
-                player.method_7336(GameMode.field_9215);
+            if (this.interactionManager.getGameMode() == GameMode.ADVENTURE) {
+                player.changeGameMode(GameMode.SURVIVAL);
             }
             this.unstableGen$wasInUnderworld = false;
         }

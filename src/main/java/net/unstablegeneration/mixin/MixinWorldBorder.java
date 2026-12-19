@@ -20,19 +20,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={WorldBorder.class})
 public class MixinWorldBorder {
-    @Inject(method={"method_11961"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getDistanceInsideBorder"}, at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderDistance(double x, double z, CallbackInfoReturnable<Double> cir) {
-        cir.setReturnValue((Object)2.9999999E7);
+        cir.setReturnValue(2.9999999E7);
     }
 
-    @Inject(method={"method_11979"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getDistanceInsideBorder"}, at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderDistanceEntity(Entity entity, CallbackInfoReturnable<Double> cir) {
-        cir.setReturnValue((Object)2.9999999E7);
+        cir.setReturnValue(2.9999999E7);
     }
 
-    @Inject(method={"method_35317"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"contains"}, at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderContains(double x, double z, CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue((Object)true);
+        cir.setReturnValue(true);
     }
 }
 

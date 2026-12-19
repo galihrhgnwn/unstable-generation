@@ -22,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={Camera.class})
 public class MixinCamera {
-    @Inject(method={"method_19334"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getSubmersionType"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$overrideSubmersion(CallbackInfoReturnable<CameraSubmersionType> cir) {
         double z;
-        Camera camera = (Camera)this;
-        Entity entity = camera.method_19331();
-        if (entity != null && (z = entity.method_23321()) >= -200000.0 && z <= -100000.0) {
-            cir.setReturnValue((Object)CameraSubmersionType.field_27888);
+        Camera camera = (Camera)(Object)this;
+        Entity entity = camera.getFocusedEntity();
+        if (entity != null && (z = entity.getZ()) >= -200000.0 && z <= -100000.0) {
+            cir.setReturnValue(CameraSubmersionType.NONE);
         }
     }
 }

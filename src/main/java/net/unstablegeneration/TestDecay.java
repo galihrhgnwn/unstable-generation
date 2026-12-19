@@ -14,7 +14,7 @@ import net.minecraft.state.property.Property;
 
 public class TestDecay {
     public static void test() {
-        Object o = Blocks.field_10503.method_9564().method_11657((Property)Properties.field_12514, (Comparable)Boolean.valueOf(true));
+        Object o = Blocks.OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
     }
 }
 

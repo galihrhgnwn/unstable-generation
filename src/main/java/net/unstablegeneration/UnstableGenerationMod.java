@@ -76,18 +76,18 @@ implements ModInitializer {
         LOGGER.info("Unstable Generation Initialized!");
         UnstableConfig.getInstance();
         MemberChecker.check();
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"radius_check"), RadiusCheck.AXIS_VALUE_CODEC);
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"terraced"), (Object)TerracedDensityFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"amplified_switch"), (Object)AmplifiedSwitchFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"great_sea_switch"), (Object)GreatSeaSwitchFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"great_sea_surface_switch"), (Object)GreatSeaSurfaceFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"beyond_farlands_check"), (Object)BeyondFarlandsCheck.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"smugglers_past_function"), (Object)SmugglersPastFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"furtherlands_function"), (Object)FurtherlandsFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"cherry_farlands_function"), (Object)CherryFarlandsFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"cherry_farlands_surface_function"), (Object)CherryFarlandsSurfaceFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"spokelands_function"), (Object)SpokelandsFunction.CODEC_HOLDER.comp_640());
-        Registry.method_10230((Registry)Registries.field_41160, (Identifier)Identifier.method_60655((String)MOD_ID, (String)"spokelands_surface_function"), (Object)SpokelandsSurfaceFunction.CODEC_HOLDER.comp_640());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"radius_check"), RadiusCheck.AXIS_VALUE_CODEC);
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"terraced"), (Object)TerracedDensityFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"amplified_switch"), (Object)AmplifiedSwitchFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"great_sea_switch"), (Object)GreatSeaSwitchFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"great_sea_surface_switch"), (Object)GreatSeaSurfaceFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"beyond_farlands_check"), (Object)BeyondFarlandsCheck.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"smugglers_past_function"), (Object)SmugglersPastFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"furtherlands_function"), (Object)FurtherlandsFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"cherry_farlands_function"), (Object)CherryFarlandsFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"cherry_farlands_surface_function"), (Object)CherryFarlandsSurfaceFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"spokelands_function"), (Object)SpokelandsFunction.CODEC_HOLDER.codec());
+        Registry.register((Registry)Registries.DENSITY_FUNCTION_TYPE, (Identifier)Identifier.of((String)MOD_ID, (String)"spokelands_surface_function"), (Object)SpokelandsSurfaceFunction.CODEC_HOLDER.codec());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Runnable task;
             while ((task = SERVER_TASKS.poll()) != null) {
@@ -102,19 +102,19 @@ implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             CACHED_SERVER = server;
             try {
-                UNDERWORLD_BIOME = server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)MOD_ID, (String)"underworld")).orElse(null);
-                UNDERWORLD_OAK_BIOME = server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)MOD_ID, (String)"underworld_oak")).orElse(null);
-                VOID_BIOME = server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"the_void")).orElse(null);
-                SNOWY_BIOME = (RegistryEntry)server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"snowy_plains")).orElseThrow();
-                CHERRY_BIOME = (RegistryEntry)server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"cherry_grove")).orElseThrow();
-                PLAINS_BIOME = (RegistryEntry)server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"plains")).orElseThrow();
-                DESERT_BIOME = (RegistryEntry)server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"desert")).orElseThrow();
-                WARPED_FOREST_BIOME = (RegistryEntry)server.method_30611().method_30530(RegistryKeys.field_41236).method_10223(Identifier.method_60655((String)"minecraft", (String)"warped_forest")).orElseThrow();
+                UNDERWORLD_BIOME = server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)MOD_ID, (String)"underworld")).orElse(null);
+                UNDERWORLD_OAK_BIOME = server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)MOD_ID, (String)"underworld_oak")).orElse(null);
+                VOID_BIOME = server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"the_void")).orElse(null);
+                SNOWY_BIOME = (RegistryEntry)server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"snowy_plains")).orElseThrow();
+                CHERRY_BIOME = (RegistryEntry)server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"cherry_grove")).orElseThrow();
+                PLAINS_BIOME = (RegistryEntry)server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"plains")).orElseThrow();
+                DESERT_BIOME = (RegistryEntry)server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"desert")).orElseThrow();
+                WARPED_FOREST_BIOME = (RegistryEntry)server.getRegistryManager().getOrThrow(RegistryKeys.BIOME).getEntry(Identifier.of((String)"minecraft", (String)"warped_forest")).orElseThrow();
                 String[] chunklandsBiomeIds = new String[]{"minecraft:plains", "minecraft:forest", "minecraft:birch_forest", "minecraft:dark_forest", "minecraft:taiga", "minecraft:snowy_taiga", "minecraft:snowy_plains", "minecraft:savanna", "minecraft:desert", "minecraft:badlands", "minecraft:jungle", "minecraft:swamp", "minecraft:cherry_grove", "minecraft:meadow", "minecraft:windswept_hills", "minecraft:grove", "minecraft:flower_forest", "minecraft:mushroom_fields", "minecraft:old_growth_pine_taiga", "minecraft:wooded_badlands"};
                 CHUNKLANDS_BIOMES.clear();
-                Registry biomeRegistry = server.method_30611().method_30530(RegistryKeys.field_41236);
+                Registry<Biome> biomeRegistry = server.getRegistryManager().getOrThrow(RegistryKeys.BIOME);
                 for (String id : chunklandsBiomeIds) {
-                    biomeRegistry.method_10223(Identifier.method_60654((String)id)).ifPresent(CHUNKLANDS_BIOMES::add);
+                    biomeRegistry.getEntry(Identifier.of((String)id)).ifPresent(CHUNKLANDS_BIOMES::add);
                 }
                 LOGGER.info("Biomes successfully cached.");
             }

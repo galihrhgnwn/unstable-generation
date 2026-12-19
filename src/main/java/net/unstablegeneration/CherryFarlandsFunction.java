@@ -23,13 +23,13 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record CherryFarlandsFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<CherryFarlandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(CherryFarlandsFunction::input)).apply((Applicative)instance, CherryFarlandsFunction::new));
-    public static final CodecHolder<CherryFarlandsFunction> CODEC_HOLDER = CodecHolder.method_42116(CODEC);
+    public static final MapCodec<CherryFarlandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("input").forGetter(CherryFarlandsFunction::input)).apply(instance, CherryFarlandsFunction::new));
+    public static final CodecHolder<CherryFarlandsFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
-        int x = pos.comp_371();
-        int y = pos.comp_372();
-        int z = pos.comp_373();
+    public double sample(DensityFunction.NoisePos pos) {
+        int x = pos.blockX();
+        int y = pos.blockY();
+        int z = pos.blockZ();
         if (x >= 12575000 && x < 12580000) {
             return this.getSpikesDensity(x, y, z);
         }
@@ -44,7 +44,7 @@ public record CherryFarlandsFunction(DensityFunction input) implements DensityFu
             return this.getSandhillsDensity(x, y, z);
         }
         if (x >= 12642000 && x < 12645000) {
-            return this.input.method_40464(pos);
+            return this.input.sample(pos);
         }
         if (x >= 12645000 && x < 12650000) {
             return this.getGrasschunksDensity(pos, x, y, z);
@@ -58,7 +58,7 @@ public record CherryFarlandsFunction(DensityFunction input) implements DensityFu
         if (x >= 12802100) {
             return -2000.0;
         }
-        return this.input.method_40464(pos);
+        return this.input.sample(pos);
     }
 
     private static long chunkHash(int cx, int cz) {
@@ -155,7 +155,7 @@ public record CherryFarlandsFunction(DensityFunction input) implements DensityFu
     }
 
     private double getGrasschunksDensity(DensityFunction.NoisePos pos, int x, int y, int z) {
-        double density = this.input.method_40464(pos);
+        double density = this.input.sample(pos);
         int cx = Math.floorDiv(x, 16);
         int cz = Math.floorDiv(z, 16);
         int lx = x - cx * 16;
@@ -217,23 +217,23 @@ public record CherryFarlandsFunction(DensityFunction input) implements DensityFu
         return (double)(h & Integer.MAX_VALUE) / 2.147483647E9;
     }
 
-    public void method_40470(double[] densities, DensityFunction.EachApplier applier) {
-        applier.method_40478(densities, (DensityFunction)this);
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        applier.fill(densities, (DensityFunction)this);
     }
 
-    public DensityFunction method_40469(DensityFunction.DensityFunctionVisitor visitor) {
-        return visitor.apply((DensityFunction)new CherryFarlandsFunction(this.input.method_40469(visitor)));
+    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply((DensityFunction)new CherryFarlandsFunction(this.input.apply(visitor)));
     }
 
-    public double comp_377() {
-        return this.input.comp_377();
+    public double minValue() {
+        return this.input.minValue();
     }
 
-    public double comp_378() {
-        return this.input.comp_378() + 1.5;
+    public double maxValue() {
+        return this.input.maxValue() + 1.5;
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 }

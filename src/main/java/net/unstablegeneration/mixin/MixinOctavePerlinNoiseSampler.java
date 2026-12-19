@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(value={OctavePerlinNoiseSampler.class})
 public class MixinOctavePerlinNoiseSampler {
-    @ModifyReturnValue(method={"method_16452"}, at={@At(value="RETURN")})
+    @ModifyReturnValue(method={"maintainPrecision"}, at={@At(value="RETURN")})
     private static double revertPrecisionFix(double original, @Local(argsOnly=true) double value) {
         if (value < -2.147483647E9) {
             return -value;

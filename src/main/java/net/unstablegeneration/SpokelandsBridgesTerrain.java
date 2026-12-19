@@ -98,14 +98,14 @@ public final class SpokelandsBridgesTerrain {
         double n10 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi + 1, zi, seed), xf - 1.0, zf);
         double n01 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi, zi + 1, seed), xf, zf - 1.0);
         double n11 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi + 1, zi + 1, seed), xf - 1.0, zf - 1.0);
-        double x1 = MathHelper.method_16436((double)u, (double)n00, (double)n10);
-        double x2 = MathHelper.method_16436((double)u, (double)n01, (double)n11);
-        return MathHelper.method_16436((double)v, (double)x1, (double)x2);
+        double x1 = MathHelper.lerp((double)u, (double)n00, (double)n10);
+        double x2 = MathHelper.lerp((double)u, (double)n01, (double)n11);
+        return MathHelper.lerp((double)v, (double)x1, (double)x2);
     }
 
     public static void generateHouses(StructureWorldAccess world, Chunk chunk) {
-        int chunkX = chunk.method_12004().field_9181;
-        int chunkZ = chunk.method_12004().field_9180;
+        int chunkX = chunk.getPos().x;
+        int chunkZ = chunk.getPos().z;
         int[][] slots = new int[][]{{2, 2}, {9, 2}, {2, 9}, {9, 9}};
         boolean[] hasHouse = new boolean[slots.length];
         MinecraftServer cachedServer = UnstableGenerationMod.CACHED_SERVER;
@@ -113,8 +113,8 @@ public final class SpokelandsBridgesTerrain {
             boolean placed;
             int localX = slots[i][0];
             int localZ = slots[i][1];
-            int startX = chunk.method_12004().method_8326() + localX;
-            int startZ = chunk.method_12004().method_8328() + localZ;
+            int startX = chunk.getPos().getStartX() + localX;
+            int startZ = chunk.getPos().getStartZ() + localZ;
             double cellSize = 80.0;
             VoronoiResult v = SpokelandsBridgesTerrain.getVoronoi(startX, startZ, cellSize, 999L);
             double pDx = (double)startX - v.cx;
@@ -138,8 +138,8 @@ public final class SpokelandsBridgesTerrain {
         for (int lx = 0; lx < 16; ++lx) {
             for (int lz = 0; lz < 16; ++lz) {
                 int dripHash;
-                int gx = chunk.method_12004().method_8326() + lx;
-                int gz = chunk.method_12004().method_8328() + lz;
+                int gx = chunk.getPos().getStartX() + lx;
+                int gz = chunk.getPos().getStartZ() + lz;
                 boolean occupied = false;
                 if (hasHouse[0] && lx >= 2 && lx <= 8 && lz >= 2 && lz <= 8) {
                     occupied = true;
@@ -160,7 +160,7 @@ public final class SpokelandsBridgesTerrain {
                 boolean canPlace = true;
                 try {
                     for (int dy = 0; dy < dripHeight; ++dy) {
-                        if (world.method_8320(spawnPos.method_10086(dy)).method_26215()) continue;
+                        if (world.getBlockState(spawnPos.up(dy)).isAir()) continue;
                         canPlace = false;
                         break;
                     }
@@ -176,21 +176,21 @@ public final class SpokelandsBridgesTerrain {
 
     private static boolean placeHouseTemplate(StructureWorldAccess world, MinecraftServer server, String templatePath, BlockRotation rot, int startX, int floorY, int startZ) {
         try {
-            StructureTemplateManager templateManager = server.method_27727();
-            Optional templateOpt = templateManager.method_15094(Identifier.method_60655((String)"minecraft", (String)templatePath));
+            StructureTemplateManager templateManager = server.getStructureTemplateManager();
+            Optional templateOpt = templateManager.getTemplate(Identifier.of((String)"minecraft", (String)templatePath));
             if (!templateOpt.isPresent()) {
                 return false;
             }
             StructureTemplate template = (StructureTemplate)templateOpt.get();
             BlockPos placementPos = new BlockPos(startX, floorY + 1, startZ);
-            StructurePlacementData placementData = new StructurePlacementData().method_15125(BlockMirror.field_11302).method_15123(rot).method_15133(true).method_15131(false);
-            placementData.method_16184((StructureProcessor)BlockIgnoreStructureProcessor.field_16718);
-            placementData.method_16184((StructureProcessor)JigsawReplacementStructureProcessor.field_16871);
-            template.method_15172((ServerWorldAccess)world, placementPos, placementPos, placementData, world.method_8409(), 2);
-            Vec3i size = template.method_15160();
-            int w = size.method_10263();
-            int hBox = size.method_10264();
-            int d = size.method_10260();
+            StructurePlacementData placementData = new StructurePlacementData().setMirror(BlockMirror.NONE).setRotation(rot).setIgnoreEntities(true).setUpdateNeighbors(false);
+            placementData.addProcessor((StructureProcessor)BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS);
+            placementData.addProcessor((StructureProcessor)JigsawReplacementStructureProcessor.INSTANCE);
+            template.place((ServerWorldAccess)world, placementPos, placementPos, placementData, world.getRandom(), 2);
+            Vec3i size = template.getSize();
+            int w = size.getX();
+            int hBox = size.getY();
+            int d = size.getZ();
             BlockPos.Mutable mutablePos = new BlockPos.Mutable();
             for (int dx = -2; dx <= w + 2; ++dx) {
                 for (int dz2 = -2; dz2 <= d + 2; ++dz2) {
@@ -199,16 +199,16 @@ public final class SpokelandsBridgesTerrain {
                     int localGroundY = SpokelandsBridgesTerrain.getFloorY(targetX, targetZ);
                     if (dx >= 0 && dx < w && dz2 >= 0 && dz2 < d) {
                         for (int yOffset = floorY; yOffset > localGroundY; --yOffset) {
-                            mutablePos.method_10103(targetX, yOffset, targetZ);
-                            world.method_8652((BlockPos)mutablePos, Blocks.field_10445.method_9564(), 2);
+                            mutablePos.set(targetX, yOffset, targetZ);
+                            world.setBlockState((BlockPos)mutablePos, Blocks.COBBLESTONE.getDefaultState(), 2);
                         }
                     }
                     for (int dy = -2; dy <= hBox + 2; ++dy) {
                         int targetY = floorY + 1 + dy;
-                        mutablePos.method_10103(targetX, targetY, targetZ);
-                        BlockState state = world.method_8320((BlockPos)mutablePos);
-                        if (state == null || !state.method_27852(Blocks.field_16540) && !state.method_27852(Blocks.field_10465)) continue;
-                        world.method_8652((BlockPos)mutablePos, Blocks.field_10124.method_9564(), 2);
+                        mutablePos.set(targetX, targetY, targetZ);
+                        BlockState state = world.getBlockState((BlockPos)mutablePos);
+                        if (state == null || !state.isOf(Blocks.JIGSAW) && !state.isOf(Blocks.STRUCTURE_BLOCK)) continue;
+                        world.setBlockState((BlockPos)mutablePos, Blocks.AIR.getDefaultState(), 2);
                     }
                 }
             }
@@ -221,11 +221,11 @@ public final class SpokelandsBridgesTerrain {
 
     private static void placeStalagmite(StructureWorldAccess world, BlockPos pos, int height) {
         for (int i = 0; i < height; ++i) {
-            BlockPos currentPos = pos.method_10086(i);
-            BlockState state = (BlockState)Blocks.field_28048.method_9564().method_11657((Property)PointedDripstoneBlock.field_28050, (Comparable)Direction.field_11036);
-            Thickness thickness = i == height - 1 ? Thickness.field_28065 : (i == height - 2 ? Thickness.field_28066 : (i == 0 ? Thickness.field_28068 : Thickness.field_28067));
-            state = (BlockState)state.method_11657((Property)PointedDripstoneBlock.field_28051, (Comparable)thickness);
-            world.method_8652(currentPos, state, 0);
+            BlockPos currentPos = pos.up(i);
+            BlockState state = (BlockState)Blocks.POINTED_DRIPSTONE.getDefaultState().with((Property)PointedDripstoneBlock.VERTICAL_DIRECTION, (Comparable)Direction.UP);
+            Thickness thickness = i == height - 1 ? Thickness.TIP : (i == height - 2 ? Thickness.FRUSTUM : (i == 0 ? Thickness.BASE : Thickness.MIDDLE));
+            state = (BlockState)state.with((Property)PointedDripstoneBlock.THICKNESS, (Comparable)thickness);
+            world.setBlockState(currentPos, state, 0);
         }
     }
 
@@ -489,11 +489,11 @@ public final class SpokelandsBridgesTerrain {
     public static void generateBlock(Chunk chunk, BlockPos.Mutable pos, int gx, int y, int gz, int botY, int topY, ColumnState state) {
         int floorY = state.floorY;
         if (y < floorY) {
-            chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+            chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
             return;
         }
         if (y == floorY) {
-            chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+            chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
             return;
         }
         int index = y + 64;
@@ -509,19 +509,19 @@ public final class SpokelandsBridgesTerrain {
                 inPillarAbove = state.inPillarCache[index + 1];
             }
             if (!inPillarAbove) {
-                chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
+                chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
             } else {
                 int mossDrip = state.mossDrip;
                 int strippedDrip = state.strippedDrip;
                 double distFromTop = topHeight - (double)y;
                 if (distFromTop < (double)mossDrip) {
-                    chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
+                    chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
                 } else if (distFromTop < (double)strippedDrip) {
-                    chunk.method_12010((BlockPos)pos, Blocks.field_10084.method_9564(), 0);
+                    chunk.setBlockState((BlockPos)pos, Blocks.STRIPPED_JUNGLE_WOOD.getDefaultState(), 0);
                 } else if (Math.abs(SpokelandsBridgesTerrain.hash(gx, gz, 555L + (long)(y >> 2))) % 100 < 15) {
-                    chunk.method_12010((BlockPos)pos, Blocks.field_10084.method_9564(), 0);
+                    chunk.setBlockState((BlockPos)pos, Blocks.STRIPPED_JUNGLE_WOOD.getDefaultState(), 0);
                 } else {
-                    chunk.method_12010((BlockPos)pos, Blocks.field_10334.method_9564(), 0);
+                    chunk.setBlockState((BlockPos)pos, Blocks.JUNGLE_PLANKS.getDefaultState(), 0);
                 }
             }
             return;
@@ -529,13 +529,13 @@ public final class SpokelandsBridgesTerrain {
         BridgeResult bridge = state.bridge;
         if (bridge.onBridge && y >= bridge.bridgeYTop - 1 && y <= bridge.bridgeYTop) {
             if (y == bridge.bridgeYTop) {
-                chunk.method_12010((BlockPos)pos, Blocks.field_9975.method_9564(), 0);
+                chunk.setBlockState((BlockPos)pos, Blocks.SPRUCE_PLANKS.getDefaultState(), 0);
             } else if (y == bridge.bridgeYTop - 1 && bridge.distToEdge <= 2.5) {
-                chunk.method_12010((BlockPos)pos, Blocks.field_9975.method_9564(), 0);
+                chunk.setBlockState((BlockPos)pos, Blocks.SPRUCE_PLANKS.getDefaultState(), 0);
             }
             return;
         }
-        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
     }
 
     public static class VoronoiResult {

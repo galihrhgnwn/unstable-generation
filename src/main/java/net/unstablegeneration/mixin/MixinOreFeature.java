@@ -26,12 +26,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={OreFeature.class})
 public class MixinOreFeature {
-    @Inject(method={"method_13151"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"generate"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$cancelAncientDebris(FeatureContext<OreFeatureConfig> context, CallbackInfoReturnable<Boolean> cir) {
         if (!UnstableConfig.getInstance().ancientDebris) {
-            for (OreFeatureConfig.Target target : ((OreFeatureConfig)context.method_33656()).field_29063) {
-                if (!target.field_29069.method_27852(Blocks.field_22109)) continue;
-                cir.setReturnValue((Object)false);
+            for (OreFeatureConfig.Target target : ((OreFeatureConfig)context.getConfig()).targets) {
+                if (!target.state.isOf(Blocks.ANCIENT_DEBRIS)) continue;
+                cir.setReturnValue(false);
                 return;
             }
         }

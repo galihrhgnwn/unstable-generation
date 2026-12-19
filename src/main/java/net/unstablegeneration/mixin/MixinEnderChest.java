@@ -21,11 +21,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={PlayerEntity.class})
 public class MixinEnderChest {
-    @Inject(method={"method_7274"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getEnderChestInventory"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$overrideEnderChest(CallbackInfoReturnable<EnderChestInventory> cir) {
         PlayerEntity player;
-        if (UnstableConfig.getInstance().enderchestWipe && (Math.abs((player = (PlayerEntity)this).method_23317()) >= 1.2550821E7 || Math.abs(player.method_23321()) >= 1.2550821E7)) {
-            cir.setReturnValue((Object)new EnderChestInventory());
+        if (UnstableConfig.getInstance().enderchestWipe && (Math.abs((player = (PlayerEntity)(Object)this).getX()) >= 1.2550821E7 || Math.abs(player.getZ()) >= 1.2550821E7)) {
+            cir.setReturnValue(new EnderChestInventory());
         }
     }
 }

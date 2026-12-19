@@ -18,10 +18,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={MathHelper.class})
 public class MixinMathHelper {
-    @Inject(method={"method_15350"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"clamp"}, at={@At(value="HEAD")}, cancellable=true)
     private static void unclampCoordinateLimits(double value, double min, double max, CallbackInfoReturnable<Double> cir) {
         if (max == 2.9999999E7 || max == 3.0E7 || max == 2.9999999E7 || max == 3.0E7) {
-            cir.setReturnValue((Object)value);
+            cir.setReturnValue(value);
         }
     }
 }

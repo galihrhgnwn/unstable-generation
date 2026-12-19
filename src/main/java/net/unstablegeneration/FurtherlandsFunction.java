@@ -16,13 +16,13 @@ import net.minecraft.world.gen.densityfunction.DensityFunction;
 
 public record FurtherlandsFunction() implements DensityFunction.Base
 {
-    public static final MapCodec<FurtherlandsFunction> AXIS_VALUE_CODEC = MapCodec.unit((Object)new FurtherlandsFunction());
-    public static final CodecHolder<FurtherlandsFunction> CODEC_HOLDER = CodecHolder.method_42116(AXIS_VALUE_CODEC);
+    public static final MapCodec<FurtherlandsFunction> AXIS_VALUE_CODEC = MapCodec.unit(new FurtherlandsFunction());
+    public static final CodecHolder<FurtherlandsFunction> CODEC_HOLDER = CodecHolder.of(AXIS_VALUE_CODEC);
 
-    public double method_40464(DensityFunction.NoisePos pos) {
-        int x = pos.comp_371();
-        int y = pos.comp_372();
-        int z = pos.comp_373();
+    public double sample(DensityFunction.NoisePos pos) {
+        int x = pos.blockX();
+        int y = pos.blockY();
+        int z = pos.blockZ();
         if (z > -17550000) {
             return 0.0;
         }
@@ -69,15 +69,15 @@ public record FurtherlandsFunction() implements DensityFunction.Base
         return floorDensity;
     }
 
-    public CodecHolder<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 
-    public double comp_377() {
+    public double minValue() {
         return -10000.0;
     }
 
-    public double comp_378() {
+    public double maxValue() {
         return 10000.0;
     }
 }
