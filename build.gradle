@@ -49,8 +49,18 @@ sourceSets {
         java {
             if (project.minecraft_version == "26.1") {
                 setSrcDirs(['src/mojang/java'])
-            } else if (project.minecraft_version.startsWith("26.")) {
+            } else if (project.minecraft_version == "26.2") {
                 setSrcDirs(['src/mojang26/java'])
+            } else if (project.minecraft_version == "26.3") {
+                setSrcDirs(['src/mojang26_3/java'])
+            } else if (project.minecraft_version == "26.4") {
+                setSrcDirs(['src/mojang26_4/java'])
+            } else if (project.minecraft_version == "26.3") {
+                setSrcDirs(['src/mojang26_3/java'])
+            } else if (project.minecraft_version == "26.4") {
+                setSrcDirs(['src/mojang26_4/java'])
+            } else if (project.minecraft_version.startsWith("26.")) {
+                setSrcDirs(['src/mojang26_3/java'])
             }
         }
     }
