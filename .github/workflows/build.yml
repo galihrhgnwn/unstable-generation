@@ -28,8 +28,16 @@ jobs:
             dep: "~26.2"
             java: 25
             rel: 25
-          # 26.3/26.4 temporarily excluded from CI: Minecraft 26.3 rewrote the
-          # density function API (sampler/interval model); the port is in progress.
+          - mc: "26.3"
+            api: "0.170.0+26.3"
+            dep: "~26.3"
+            java: 25
+            rel: 25
+          - mc: "26.4"
+            api: "0.170.0+26.4.1"
+            dep: "~26.4"
+            java: 25
+            rel: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

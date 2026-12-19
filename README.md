@@ -11,13 +11,12 @@ A port of **Unstable Generation** by Tsunddere, a fancy world-generation mod tha
 | 1.21.11 | 0.141.7+1.21.11 | `-Pminecraft_version=1.21.11` |
 | 26.1 | 0.155.5+26.1.2 | `-Pminecraft_version=26.1` |
 | 26.2 | 0.161.2+26.2 | `-Pminecraft_version=26.2` |
-| 26.3 | 0.170.0+26.3 | WIP (26.3 density-engine rewrite) |
-| 26.4 | 0.170.0+26.4.1 | WIP (26.3 density-engine rewrite) |
+| 26.3 | 0.170.0+26.3 | `-Pminecraft_version=26.3` |
+| 26.4 | 0.170.0+26.4.1 | `-Pminecraft_version=26.4` |
 
 Need the next Minecraft version? Just add a row to the CI matrix in `.github/workflows/build.yml` and build with the matching Fabric API version.
 
-> ✅ Releases are published for 1.21.11, 26.1, and 26.2.
-> ⏳ 26.3 and 26.4 are blocked on porting the mod's custom density functions to the new density-sampling API introduced in 26.3; JARs for those versions will be added here once that port passes CI.
+> ✅ Releases are published for 1.21.11, 26.1, 26.2, 26.3, and 26.4.
 
 ## Installation
 

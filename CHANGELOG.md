@@ -20,7 +20,7 @@ Initial release of the port of **Unstable Generation** to modern Minecraft
   - Warp and Rainbow forests
   - Slanted/bucket-surface density functions
   - All associated commands (see README)
-- Build matrix for Minecraft 1.21.11, 26.1, and 26.2 (Fabric).
+- Build matrix for Minecraft 1.21.11, 26.1, 26.2, 26.3, and 26.4 (Fabric).
 - CI on GitHub Actions building each version in the matrix.
 - Per-version releases with compiled JAR + sources JAR.
 
@@ -28,6 +28,7 @@ Initial release of the port of **Unstable Generation** to modern Minecraft
 
 - 1.21.11 uses the Yarn-mapped source tree; 26.x use generated Mojang-mapped
   trees selected per version in `build.gradle`.
-- 26.3 and 26.4 are not yet shipped: Minecraft 26.3 rewrote the density
-  function API (sampler/interval model), and the custom density functions are
-  being ported to it.
+- 26.3+ required porting the custom density functions to Minecraft 26.3's
+  density-sampling API (compileSampler/rewriteChildren/range/domainAxes).
+- 26.4 uses the same port with the command-registration and chunk biome-lookup
+  adaptations for the 26.4 command/permission rework.
