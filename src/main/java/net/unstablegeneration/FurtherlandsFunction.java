@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record FurtherlandsFunction() implements DensityFunction.SimpleFunction
 {
-    public static final MapCodec<FurtherlandsFunction> AXIS_VALUE_CODEC = MapCodec.unit((Object)new FurtherlandsFunction());
+    public static final MapCodec<FurtherlandsFunction> AXIS_VALUE_CODEC = MapCodec.unit(new FurtherlandsFunction());
     public static final KeyDispatchDataCodec<FurtherlandsFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

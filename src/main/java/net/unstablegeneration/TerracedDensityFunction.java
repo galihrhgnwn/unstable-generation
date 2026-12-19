@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record TerracedDensityFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<TerracedDensityFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(TerracedDensityFunction::input)).apply((Applicative)instance, TerracedDensityFunction::new));
+    public static final MapCodec<TerracedDensityFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(TerracedDensityFunction::input)).apply(instance, TerracedDensityFunction::new));
     public static final KeyDispatchDataCodec<TerracedDensityFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

@@ -24,7 +24,7 @@ import net.unstablegeneration.SpokelandsSurfaceFunction;
 
 public record SpokelandsFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<SpokelandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(SpokelandsFunction::input)).apply((Applicative)instance, SpokelandsFunction::new));
+    public static final MapCodec<SpokelandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(SpokelandsFunction::input)).apply(instance, SpokelandsFunction::new));
     public static final KeyDispatchDataCodec<SpokelandsFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

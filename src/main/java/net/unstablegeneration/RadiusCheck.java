@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record RadiusCheck(int radius) implements DensityFunction.SimpleFunction
 {
-    public static final MapCodec<RadiusCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)Codec.INT.fieldOf("radius").forGetter(RadiusCheck::radius)).apply((Applicative)instance, RadiusCheck::new));
+    public static final MapCodec<RadiusCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Codec.INT.fieldOf("radius").forGetter(RadiusCheck::radius)).apply(instance, RadiusCheck::new));
     public static final KeyDispatchDataCodec<RadiusCheck> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

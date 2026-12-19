@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record CherryFarlandsFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<CherryFarlandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(CherryFarlandsFunction::input)).apply((Applicative)instance, CherryFarlandsFunction::new));
+    public static final MapCodec<CherryFarlandsFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(CherryFarlandsFunction::input)).apply(instance, CherryFarlandsFunction::new));
     public static final KeyDispatchDataCodec<CherryFarlandsFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

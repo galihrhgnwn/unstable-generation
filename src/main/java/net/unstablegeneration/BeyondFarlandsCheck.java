@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record BeyondFarlandsCheck(int radius) implements DensityFunction.SimpleFunction
 {
-    public static final MapCodec<BeyondFarlandsCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)Codec.INT.fieldOf("radius").forGetter(BeyondFarlandsCheck::radius)).apply((Applicative)instance, BeyondFarlandsCheck::new));
+    public static final MapCodec<BeyondFarlandsCheck> AXIS_VALUE_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(Codec.INT.fieldOf("radius").forGetter(BeyondFarlandsCheck::radius)).apply(instance, BeyondFarlandsCheck::new));
     public static final KeyDispatchDataCodec<BeyondFarlandsCheck> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

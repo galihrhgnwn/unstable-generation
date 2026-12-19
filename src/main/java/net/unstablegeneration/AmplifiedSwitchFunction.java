@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record AmplifiedSwitchFunction(DensityFunction normal, DensityFunction amplified) implements DensityFunction
 {
-    public static final MapCodec<AmplifiedSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("normal").forGetter(AmplifiedSwitchFunction::normal), (App)DensityFunction.field_37059.fieldOf("amplified").forGetter(AmplifiedSwitchFunction::amplified)).apply((Applicative)instance, AmplifiedSwitchFunction::new));
+    public static final MapCodec<AmplifiedSwitchFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("normal").forGetter(AmplifiedSwitchFunction::normal), (App)DensityFunction.field_37059.fieldOf("amplified").forGetter(AmplifiedSwitchFunction::amplified)).apply(instance, AmplifiedSwitchFunction::new));
     public static final KeyDispatchDataCodec<AmplifiedSwitchFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {

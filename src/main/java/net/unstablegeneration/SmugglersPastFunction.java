@@ -16,7 +16,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record SmugglersPastFunction() implements DensityFunction.SimpleFunction
 {
-    public static final MapCodec<SmugglersPastFunction> AXIS_VALUE_CODEC = MapCodec.unit((Object)new SmugglersPastFunction());
+    public static final MapCodec<SmugglersPastFunction> AXIS_VALUE_CODEC = MapCodec.unit(new SmugglersPastFunction());
     public static final KeyDispatchDataCodec<SmugglersPastFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
 
     public double method_40464(DensityFunction.FunctionContext pos) {
