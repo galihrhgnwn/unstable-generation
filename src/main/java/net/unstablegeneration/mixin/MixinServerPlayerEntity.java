@@ -2,10 +2,10 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.server.level.ServerPlayerGameMode
- *  net.minecraft.world.level.GameType
- *  net.minecraft.world.level.Level
+ *  net.minecraft.server.network.ServerPlayerEntity
+ *  net.minecraft.server.network.ServerPlayerInteractionManager
+ *  net.minecraft.world.GameMode
+ *  net.minecraft.world.World
  *  org.spongepowered.asm.mixin.Mixin
  *  org.spongepowered.asm.mixin.Shadow
  *  org.spongepowered.asm.mixin.Unique
@@ -16,10 +16,10 @@
  */
 package net.unstablegeneration.mixin;
 
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.ServerPlayerGameMode;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.network.ServerPlayerInteractionManager;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.World;
 import net.unstablegeneration.MistConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,41 +29,41 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value={ServerPlayer.class})
+@Mixin(value={ServerPlayerEntity.class})
 public class MixinServerPlayerEntity {
     @Shadow
-    public ServerPlayerGameMode field_13974;
+    public ServerPlayerInteractionManager interactionManager;
     @Unique
     private boolean unstableGen$wasInUnderworld = false;
     @Shadow
-    private int field_44990;
+    private int viewDistance;
 
-    @Inject(method={"method_52371"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"getViewDistance"}, at={@At(value="HEAD")}, cancellable=true)
     private void unstableGen$overrideViewDistanceInMist(CallbackInfoReturnable<Integer> cir) {
-        ServerPlayer player = (ServerPlayer)(Object)this;
-        double z = player.method_23321();
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
+        double z = player.getZ();
         if (z >= -200000.0 && z <= -100000.0) {
             cir.setReturnValue(MistConfig.mistChunks);
         }
     }
 
-    @Inject(method={"method_5773"}, at={@At(value="TAIL")})
+    @Inject(method={"tick"}, at={@At(value="TAIL")})
     private void unstableGen$tickUnderworldGamemode(CallbackInfo ci) {
         boolean inUnderworld;
-        ServerPlayer player = (ServerPlayer)(Object)this;
-        if (this.field_13974.method_14268() || player.method_7325()) {
+        ServerPlayerEntity player = (ServerPlayerEntity)(Object)this;
+        if (this.interactionManager.isCreative() || player.isSpectator()) {
             return;
         }
-        boolean isNether = player.method_51469().method_27983() == Level.field_25180;
-        boolean bl = inUnderworld = isNether && player.method_23318() <= -100.0;
+        boolean isNether = player.getEntityWorld().getRegistryKey() == World.NETHER;
+        boolean bl = inUnderworld = isNether && player.getY() <= -100.0;
         if (inUnderworld) {
-            if (this.field_13974.method_14257() != GameType.field_9216) {
-                player.method_7336(GameType.field_9216);
+            if (this.interactionManager.getGameMode() != GameMode.ADVENTURE) {
+                player.changeGameMode(GameMode.ADVENTURE);
             }
             this.unstableGen$wasInUnderworld = true;
         } else if (this.unstableGen$wasInUnderworld) {
-            if (this.field_13974.method_14257() == GameType.field_9216) {
-                player.method_7336(GameType.field_9215);
+            if (this.interactionManager.getGameMode() == GameMode.ADVENTURE) {
+                player.changeGameMode(GameMode.SURVIVAL);
             }
             this.unstableGen$wasInUnderworld = false;
         }

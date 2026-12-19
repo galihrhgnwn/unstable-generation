@@ -2,32 +2,32 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.core.BlockPos
- *  net.minecraft.core.BlockPos$MutableBlockPos
- *  net.minecraft.core.Direction
- *  net.minecraft.core.Holder
- *  net.minecraft.core.registries.BuiltInRegistries
- *  net.minecraft.resources.ResourceKey
+ *  net.minecraft.block.BlockState
+ *  net.minecraft.block.Blocks
+ *  net.minecraft.block.PlantBlock
+ *  net.minecraft.block.StairsBlock
+ *  net.minecraft.block.TallPlantBlock
+ *  net.minecraft.block.enums.DoubleBlockHalf
+ *  net.minecraft.registry.Registries
+ *  net.minecraft.registry.RegistryKey
+ *  net.minecraft.registry.entry.RegistryEntry
+ *  net.minecraft.registry.tag.BlockTags
  *  net.minecraft.server.MinecraftServer
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.tags.BlockTags
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.level.StructureManager
- *  net.minecraft.world.level.WorldGenLevel
- *  net.minecraft.world.level.biome.BiomeSource
- *  net.minecraft.world.level.biome.MultiNoiseBiomeSource
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.DoublePlantBlock
- *  net.minecraft.world.level.block.StairBlock
- *  net.minecraft.world.level.block.VegetationBlock
- *  net.minecraft.world.level.block.state.BlockState
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.DoubleBlockHalf
- *  net.minecraft.world.level.block.state.properties.Property
- *  net.minecraft.world.level.chunk.ChunkAccess
- *  net.minecraft.world.level.chunk.ChunkGenerator
- *  net.minecraft.world.level.levelgen.Heightmap$Types
- *  net.minecraft.world.level.levelgen.structure.Structure
+ *  net.minecraft.server.world.ServerWorld
+ *  net.minecraft.state.property.Properties
+ *  net.minecraft.state.property.Property
+ *  net.minecraft.util.math.BlockPos
+ *  net.minecraft.util.math.BlockPos$Mutable
+ *  net.minecraft.util.math.Direction
+ *  net.minecraft.world.Heightmap$Type
+ *  net.minecraft.world.StructureWorldAccess
+ *  net.minecraft.world.World
+ *  net.minecraft.world.biome.source.BiomeSource
+ *  net.minecraft.world.biome.source.MultiNoiseBiomeSource
+ *  net.minecraft.world.chunk.Chunk
+ *  net.minecraft.world.gen.StructureAccessor
+ *  net.minecraft.world.gen.chunk.ChunkGenerator
+ *  net.minecraft.world.gen.structure.Structure
  *  org.spongepowered.asm.mixin.Mixin
  *  org.spongepowered.asm.mixin.Unique
  *  org.spongepowered.asm.mixin.injection.At
@@ -40,31 +40,31 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.PlantBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.StructureManager;
-import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DoublePlantBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.VegetationBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.biome.source.MultiNoiseBiomeSource;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.structure.Structure;
 import net.unstablegeneration.GreatSeaTerrain;
 import net.unstablegeneration.SpokelandsBridgesTerrain;
 import net.unstablegeneration.SpokelandsSurfaceFunction;
@@ -82,29 +82,29 @@ public class MixinChunkGenerator {
     @Unique
     private Boolean unstableGen$isNether = null;
 
-    private boolean unstableGen$isExposedToAir(ChunkAccess chunk, WorldGenLevel world, int gx, int gy, int gz, int topY) {
+    private boolean unstableGen$isExposedToAir(Chunk chunk, StructureWorldAccess world, int gx, int gy, int gz, int topY) {
         if (gy >= topY) {
             return true;
         }
-        int startX = chunk.method_12004().method_8326();
-        int startZ = chunk.method_12004().method_8328();
+        int startX = chunk.getPos().getStartX();
+        int startZ = chunk.getPos().getStartZ();
         int localX = gx - startX;
         int localZ = gz - startZ;
-        BlockPos.MutableBlockPos checkPos = new BlockPos.MutableBlockPos();
-        if (chunk.method_8320((BlockPos)checkPos.method_10103(gx, gy + 1, gz)).method_26215()) {
+        BlockPos.Mutable checkPos = new BlockPos.Mutable();
+        if (chunk.getBlockState((BlockPos)checkPos.set(gx, gy + 1, gz)).isAir()) {
             return true;
         }
         try {
-            if (localZ > 0 ? chunk.method_8320((BlockPos)checkPos.method_10103(gx, gy, gz - 1)).method_26215() : world.method_8320((BlockPos)checkPos.method_10103(gx, gy, gz - 1)).method_26215()) {
+            if (localZ > 0 ? chunk.getBlockState((BlockPos)checkPos.set(gx, gy, gz - 1)).isAir() : world.getBlockState((BlockPos)checkPos.set(gx, gy, gz - 1)).isAir()) {
                 return true;
             }
-            if (localZ < 15 ? chunk.method_8320((BlockPos)checkPos.method_10103(gx, gy, gz + 1)).method_26215() : world.method_8320((BlockPos)checkPos.method_10103(gx, gy, gz + 1)).method_26215()) {
+            if (localZ < 15 ? chunk.getBlockState((BlockPos)checkPos.set(gx, gy, gz + 1)).isAir() : world.getBlockState((BlockPos)checkPos.set(gx, gy, gz + 1)).isAir()) {
                 return true;
             }
-            if (localX < 15 ? chunk.method_8320((BlockPos)checkPos.method_10103(gx + 1, gy, gz)).method_26215() : world.method_8320((BlockPos)checkPos.method_10103(gx + 1, gy, gz)).method_26215()) {
+            if (localX < 15 ? chunk.getBlockState((BlockPos)checkPos.set(gx + 1, gy, gz)).isAir() : world.getBlockState((BlockPos)checkPos.set(gx + 1, gy, gz)).isAir()) {
                 return true;
             }
-            if (localX > 0 ? chunk.method_8320((BlockPos)checkPos.method_10103(gx - 1, gy, gz)).method_26215() : world.method_8320((BlockPos)checkPos.method_10103(gx - 1, gy, gz)).method_26215()) {
+            if (localX > 0 ? chunk.getBlockState((BlockPos)checkPos.set(gx - 1, gy, gz)).isAir() : world.getBlockState((BlockPos)checkPos.set(gx - 1, gy, gz)).isAir()) {
                 return true;
             }
         }
@@ -118,11 +118,11 @@ public class MixinChunkGenerator {
     private boolean isNetherGenerator() {
         if (this.unstableGen$isNether == null) {
             this.unstableGen$isNether = false;
-            BiomeSource source = ((ChunkGenerator)(Object)(Object)this).method_12098();
+            BiomeSource source = ((ChunkGenerator)(Object)(Object)this).getBiomeSource();
             if (source instanceof MultiNoiseBiomeSource) {
                 MultiNoiseBiomeSource multi = (MultiNoiseBiomeSource)source;
-                for (Holder b : multi.method_28443()) {
-                    if (!b.method_40230().isPresent() || !((ResourceKey)b.method_40230().get()).method_29177().method_12832().equals("nether_wastes")) continue;
+                for (RegistryEntry b : multi.getBiomes()) {
+                    if (!b.getKey().isPresent() || !((RegistryKey)b.getKey().get()).getValue().getPath().equals("nether_wastes")) continue;
                     this.unstableGen$isNether = true;
                     break;
                 }
@@ -131,22 +131,22 @@ public class MixinChunkGenerator {
         return this.unstableGen$isNether;
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="HEAD")}, cancellable=true)
-    private void unstableGen$removeFurtherlandsFeatures(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
+    @Inject(method={"generateFeatures"}, at={@At(value="HEAD")}, cancellable=true)
+    private void unstableGen$removeFurtherlandsFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
         boolean hasWarpforest;
-        int startZ = chunk.method_12004().method_8328();
-        long worldSeed = world.method_8412();
+        int startZ = chunk.getPos().getStartZ();
+        long worldSeed = world.getSeed();
         boolean hasFlowerfield = startZ + 15 >= 12552000 && startZ < 12555000;
         boolean hasWartsfield = startZ + 15 >= 12556000 && startZ < 12558000;
         boolean hasWaveylands = startZ + 15 >= 12558000 && startZ < 12600000;
         boolean hasRavenger = startZ + 15 >= 12600000 && startZ < 12620000;
         boolean bl = hasWarpforest = startZ + 15 >= 12620000 && startZ < 12670000;
         if (hasFlowerfield || hasWartsfield || hasWaveylands || hasRavenger || hasWarpforest) {
-            int botY = chunk.method_31607();
-            int topY = botY + chunk.method_31605() - 1;
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            int botY = chunk.getBottomY();
+            int topY = botY + chunk.getHeight() - 1;
+            BlockPos.Mutable pos = new BlockPos.Mutable();
             for (int x = 0; x < 16; ++x) {
-                int gx = chunk.method_12004().method_8326() + x;
+                int gx = chunk.getPos().getStartX() + x;
                 for (int z = 0; z < 16; ++z) {
                     int gz = startZ + z;
                     if (gz >= 12552000 && gz < 12555000) {
@@ -155,54 +155,54 @@ public class MixinChunkGenerator {
                         int groundY = (int)Math.round(targetHeight);
                         boolean isMountain = targetHeight - baseHeight > 3.0;
                         for (int y = topY; y >= botY; --y) {
-                            pos.method_10103(x, y, z);
+                            pos.set(x, y, z);
                             if (y > groundY) {
                                 if (y == groundY + 1 && !isMountain) {
                                     long flowerHash = (long)gx * 31298711L ^ (long)gz * 116129781L;
                                     double frand = (double)(Math.abs(flowerHash) % 100L) / 100.0;
                                     if (frand < 0.75) {
-                                        BlockState flower = frand < 0.25 ? Blocks.field_10554.method_9564() : (frand < 0.5 ? Blocks.field_10226.method_9564() : Blocks.field_10182.method_9564());
-                                        chunk.method_12010((BlockPos)pos, flower, 0);
+                                        BlockState flower = frand < 0.25 ? Blocks.OXEYE_DAISY.getDefaultState() : (frand < 0.5 ? Blocks.ALLIUM.getDefaultState() : Blocks.DANDELION.getDefaultState());
+                                        chunk.setBlockState((BlockPos)pos, flower, 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                 continue;
                             }
                             if (y == groundY) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
                                 continue;
                             }
                             if (isMountain) {
                                 if (y >= groundY - 15) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_9989.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.MOSSY_COBBLESTONE.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= botY + 5) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                                 continue;
                             }
                             if (y >= groundY - 3) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                 continue;
                             }
                             if (y >= botY + 5) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                 continue;
                             }
-                            chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                         }
                     } else if (gz >= 12556000 && gz < 12558000) {
                         for (int y = topY; y >= botY; --y) {
-                            pos.method_10103(x, y, z);
+                            pos.set(x, y, z);
                             BlockState treeState = MixinChunkGenerator.unstableGen$getWartsfieldTreeBlock(world, worldSeed, gx, y, gz);
                             if (treeState == null) continue;
-                            chunk.method_12010((BlockPos)pos, treeState, 0);
+                            chunk.setBlockState((BlockPos)pos, treeState, 0);
                         }
                     } else if (gz >= 12558000 && gz < 12600000) {
                         if (gz >= 12580000 && gz < 12590000) {
@@ -278,25 +278,25 @@ public class MixinChunkGenerator {
                             }
                             for (int y = topY; y >= botY; --y) {
                                 boolean inLedge;
-                                pos.method_10103(x, y, z);
+                                pos.set(x, y, z);
                                 if (dist > 0 && dist <= 25 && y <= wallY && (inLedge = wallLedgeCache[y - botY])) {
                                     boolean blockAbove = false;
                                     if (y + 1 <= wallY && y + 1 - botY < wallLedgeCache.length) {
                                         blockAbove = wallLedgeCache[y + 1 - botY];
                                     }
                                     if (!blockAbove) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (y >= wallY - 3) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                         continue;
                                     }
                                     boolean deep = y < 0;
                                     long oreHash = (long)gx * 31298711L ^ (long)y * 999983L ^ (long)gz * 116129781L;
                                     long oreVal = Math.abs(oreHash) % 1000L;
-                                    BlockState state = oreVal < 15L ? (deep ? Blocks.field_29219.method_9564() : Blocks.field_10418.method_9564()) : (oreVal < 25L ? (deep ? Blocks.field_29027.method_9564() : Blocks.field_10212.method_9564()) : (oreVal < 33L ? (deep ? Blocks.field_29221.method_9564() : Blocks.field_27120.method_9564()) : (oreVal < 37L ? (deep ? Blocks.field_29026.method_9564() : Blocks.field_10571.method_9564()) : (oreVal < 42L ? (deep ? Blocks.field_29030.method_9564() : Blocks.field_10080.method_9564()) : (oreVal < 44L ? (deep ? Blocks.field_29028.method_9564() : Blocks.field_10090.method_9564()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.field_29029.method_9564() : Blocks.field_10442.method_9564()) : (deep ? Blocks.field_28888.method_9564() : Blocks.field_10340.method_9564())))))));
-                                    chunk.method_12010((BlockPos)pos, state, 0);
+                                    BlockState state = oreVal < 15L ? (deep ? Blocks.DEEPSLATE_COAL_ORE.getDefaultState() : Blocks.COAL_ORE.getDefaultState()) : (oreVal < 25L ? (deep ? Blocks.DEEPSLATE_IRON_ORE.getDefaultState() : Blocks.IRON_ORE.getDefaultState()) : (oreVal < 33L ? (deep ? Blocks.DEEPSLATE_COPPER_ORE.getDefaultState() : Blocks.COPPER_ORE.getDefaultState()) : (oreVal < 37L ? (deep ? Blocks.DEEPSLATE_GOLD_ORE.getDefaultState() : Blocks.GOLD_ORE.getDefaultState()) : (oreVal < 42L ? (deep ? Blocks.DEEPSLATE_REDSTONE_ORE.getDefaultState() : Blocks.REDSTONE_ORE.getDefaultState()) : (oreVal < 44L ? (deep ? Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState() : Blocks.LAPIS_ORE.getDefaultState()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState() : Blocks.DIAMOND_ORE.getDefaultState()) : (deep ? Blocks.DEEPSLATE.getDefaultState() : Blocks.STONE.getDefaultState())))))));
+                                    chunk.setBlockState((BlockPos)pos, state, 0);
                                     continue;
                                 }
                                 SpokelandsBridgesTerrain.generateBlock(chunk, pos, gx, y, gz, botY, topY, columnState);
@@ -308,10 +308,10 @@ public class MixinChunkGenerator {
                             int groundY = (int)Math.round(targetHeight);
                             for (int y = topY; y >= botY; --y) {
                                 BlockState treeState;
-                                pos.method_10103(x, y, z);
+                                pos.set(x, y, z);
                                 BlockState blockState = treeState = gz < 12599970 ? MixinChunkGenerator.unstableGen$getRainbowTreeBlock(gx, y, gz, topY) : null;
                                 if (treeState != null && y >= groundY) {
-                                    chunk.method_12010((BlockPos)pos, treeState, 0);
+                                    chunk.setBlockState((BlockPos)pos, treeState, 0);
                                     continue;
                                 }
                                 if (y > groundY) {
@@ -321,36 +321,36 @@ public class MixinChunkGenerator {
                                         if (frand < 0.65) {
                                             if (frand < 0.4) {
                                                 int flowerChoice = (int)(Math.abs(flowerHash) % 6L);
-                                                BlockState flower = flowerChoice == 0 ? Blocks.field_10226.method_9564() : (flowerChoice == 1 ? Blocks.field_42734.method_9564() : (flowerChoice == 2 ? Blocks.field_10182.method_9564() : (flowerChoice == 3 ? Blocks.field_10449.method_9564() : (flowerChoice == 4 ? Blocks.field_10554.method_9564() : Blocks.field_9995.method_9564()))));
-                                                chunk.method_12010((BlockPos)pos, flower, 0);
+                                                BlockState flower = flowerChoice == 0 ? Blocks.ALLIUM.getDefaultState() : (flowerChoice == 1 ? Blocks.TORCHFLOWER.getDefaultState() : (flowerChoice == 2 ? Blocks.DANDELION.getDefaultState() : (flowerChoice == 3 ? Blocks.POPPY.getDefaultState() : (flowerChoice == 4 ? Blocks.OXEYE_DAISY.getDefaultState() : Blocks.CORNFLOWER.getDefaultState()))));
+                                                chunk.setBlockState((BlockPos)pos, flower, 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10479.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y == groundY) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= groundY - 3) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= botY + 5) {
                                     boolean deep = y < 0;
                                     long oreHash = (long)gx * 31298711L ^ (long)y * 999983L ^ (long)gz * 116129781L;
                                     long oreVal = Math.abs(oreHash) % 1000L;
-                                    BlockState state = oreVal < 15L ? (deep ? Blocks.field_29219.method_9564() : Blocks.field_10418.method_9564()) : (oreVal < 25L ? (deep ? Blocks.field_29027.method_9564() : Blocks.field_10212.method_9564()) : (oreVal < 33L ? (deep ? Blocks.field_29221.method_9564() : Blocks.field_27120.method_9564()) : (oreVal < 37L ? (deep ? Blocks.field_29026.method_9564() : Blocks.field_10571.method_9564()) : (oreVal < 42L ? (deep ? Blocks.field_29030.method_9564() : Blocks.field_10080.method_9564()) : (oreVal < 44L ? (deep ? Blocks.field_29028.method_9564() : Blocks.field_10090.method_9564()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.field_29029.method_9564() : Blocks.field_10442.method_9564()) : (deep ? Blocks.field_28888.method_9564() : Blocks.field_10340.method_9564())))))));
-                                    chunk.method_12010((BlockPos)pos, state, 0);
+                                    BlockState state = oreVal < 15L ? (deep ? Blocks.DEEPSLATE_COAL_ORE.getDefaultState() : Blocks.COAL_ORE.getDefaultState()) : (oreVal < 25L ? (deep ? Blocks.DEEPSLATE_IRON_ORE.getDefaultState() : Blocks.IRON_ORE.getDefaultState()) : (oreVal < 33L ? (deep ? Blocks.DEEPSLATE_COPPER_ORE.getDefaultState() : Blocks.COPPER_ORE.getDefaultState()) : (oreVal < 37L ? (deep ? Blocks.DEEPSLATE_GOLD_ORE.getDefaultState() : Blocks.GOLD_ORE.getDefaultState()) : (oreVal < 42L ? (deep ? Blocks.DEEPSLATE_REDSTONE_ORE.getDefaultState() : Blocks.REDSTONE_ORE.getDefaultState()) : (oreVal < 44L ? (deep ? Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState() : Blocks.LAPIS_ORE.getDefaultState()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState() : Blocks.DIAMOND_ORE.getDefaultState()) : (deep ? Blocks.DEEPSLATE.getDefaultState() : Blocks.STONE.getDefaultState())))))));
+                                    chunk.setBlockState((BlockPos)pos, state, 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                             }
                             continue;
                         }
@@ -358,44 +358,44 @@ public class MixinChunkGenerator {
                             double targetHeight = SpokelandsSurfaceFunction.getWaveylandsEntranceHeight(gx, gz);
                             int groundY = (int)Math.round(targetHeight);
                             for (int y = topY; y >= botY; --y) {
-                                pos.method_10103(x, y, z);
+                                pos.set(x, y, z);
                                 if (y > groundY) {
                                     if (y == groundY + 1) {
                                         long grassHash = (long)gx * 31298711L ^ (long)gz * 116129781L;
                                         double grand = (double)(Math.abs(grassHash) % 100L) / 100.0;
                                         if (grand < 0.6) {
                                             if (grand < 0.2) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_10479.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                                 continue;
                                             }
                                             if (y + 1 <= topY) {
-                                                chunk.method_12010((BlockPos)pos, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12607), 0);
-                                                BlockPos above = pos.method_10084();
-                                                chunk.method_12010(above, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12609), 0);
+                                                chunk.setBlockState((BlockPos)pos, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.LOWER), 0);
+                                                BlockPos above = pos.up();
+                                                chunk.setBlockState(above, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10479.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y == groundY) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= groundY - 15) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= botY + 5) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                             }
                         } else if (gz < 12559000) {
                             int ribbonMin = 62;
@@ -406,35 +406,35 @@ public class MixinChunkGenerator {
                             }
                             for (int y = topY; y >= botY; --y) {
                                 boolean inRibbon;
-                                pos.method_10103(x, y, z);
+                                pos.set(x, y, z);
                                 if (y <= 62) {
                                     if (y == 62) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                         long grassHash = (long)gx * 31298711L ^ (long)gz * 116129781L;
                                         double grand = (double)(Math.abs(grassHash) % 100L) / 100.0;
                                         if (!(grand < 0.6)) continue;
-                                        BlockPos above = pos.method_10084();
+                                        BlockPos above = pos.up();
                                         if (grand < 0.2) {
-                                            chunk.method_12010(above, Blocks.field_10479.method_9564(), 0);
+                                            chunk.setBlockState(above, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        if (above.method_10264() + 1 <= topY) {
-                                            chunk.method_12010(above, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12607), 0);
-                                            chunk.method_12010(above.method_10084(), (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12609), 0);
+                                        if (above.getY() + 1 <= topY) {
+                                            chunk.setBlockState(above, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.LOWER), 0);
+                                            chunk.setBlockState(above.up(), (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 0);
                                             continue;
                                         }
-                                        chunk.method_12010(above, Blocks.field_10479.method_9564(), 0);
+                                        chunk.setBlockState(above, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (y >= 59) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (y >= botY + 5) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                                     continue;
                                 }
                                 int ri = y - ribbonMin;
@@ -446,39 +446,39 @@ public class MixinChunkGenerator {
                                     if (!hasAbove) {
                                         double mossNoise = GreatSeaTerrain.noise2D((double)gx * 0.03, (double)gz * 0.03, 987654L);
                                         if (mossNoise > 0.25) {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
                                         } else {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                         }
                                         long grassHash = (long)gx * 31298711L ^ (long)gz * 116129781L ^ (long)y * 987123L;
                                         double grand = (double)(Math.abs(grassHash) % 100L) / 100.0;
                                         if (!(grand < 0.6)) continue;
-                                        BlockPos above = pos.method_10084();
+                                        BlockPos above = pos.up();
                                         if (grand < 0.2) {
-                                            if (!chunk.method_8320(above).method_26215()) continue;
-                                            chunk.method_12010(above, Blocks.field_10479.method_9564(), 0);
+                                            if (!chunk.getBlockState(above).isAir()) continue;
+                                            chunk.setBlockState(above, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        if (above.method_10264() + 1 <= topY && chunk.method_8320(above).method_26215() && chunk.method_8320(above.method_10084()).method_26215()) {
-                                            chunk.method_12010(above, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12607), 0);
-                                            chunk.method_12010(above.method_10084(), (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12609), 0);
+                                        if (above.getY() + 1 <= topY && chunk.getBlockState(above).isAir() && chunk.getBlockState(above.up()).isAir()) {
+                                            chunk.setBlockState(above, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.LOWER), 0);
+                                            chunk.setBlockState(above.up(), (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 0);
                                             continue;
                                         }
-                                        if (!chunk.method_8320(above).method_26215()) continue;
-                                        chunk.method_12010(above, Blocks.field_10479.method_9564(), 0);
+                                        if (!chunk.getBlockState(above).isAir()) continue;
+                                        chunk.setBlockState(above, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                         continue;
                                     }
                                     boolean bl4 = hasAbove2 = ri + 2 < ribbon.length && ribbon[ri + 2];
                                     if (!hasAbove2) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                     continue;
                                 }
-                                BlockState bs = chunk.method_8320((BlockPos)pos);
-                                if (bs.method_27852(Blocks.field_10479) || bs.method_27852(Blocks.field_10214)) continue;
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                BlockState bs = chunk.getBlockState((BlockPos)pos);
+                                if (bs.isOf(Blocks.SHORT_GRASS) || bs.isOf(Blocks.TALL_GRASS)) continue;
+                                chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             }
                         } else {
                             double largeHills = Math.sin((double)gx * 0.015) * Math.sin((double)gz * 0.015) * 8.0;
@@ -493,18 +493,18 @@ public class MixinChunkGenerator {
                             boolean inOuterWall = gx >= -1 && gx <= 3 && gz >= 12559499 && gz <= 12559503;
                             boolean inInterior = gx >= 0 && gx <= 2 && gz >= 12559500 && gz <= 12559502;
                             for (int y = topY; y >= botY; --y) {
-                                pos.method_10103(x, y, z);
+                                pos.set(x, y, z);
                                 if (inOuterWall && y >= -63 && y <= topY) {
                                     if (y > entranceY) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (y == entranceY) {
                                         if (gx == 0 && gz == 12559500) {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_54723.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.PALE_OAK_TRAPDOOR.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (y >= entranceY - 2) {
@@ -512,24 +512,24 @@ public class MixinChunkGenerator {
                                             boolean inPillar;
                                             boolean bl5 = inPillar = gx == 1 && gz == 12559501;
                                             if (inPillar) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (inInterior) {
                                         boolean inPillar;
                                         if (y == -63) {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                             continue;
                                         }
                                         boolean bl6 = inPillar = gx == 1 && gz == 12559501;
                                         if (inPillar) {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                             continue;
                                         }
                                         int i = -1;
@@ -537,56 +537,56 @@ public class MixinChunkGenerator {
                                         if (gz == 12559500) {
                                             if (gx == 0) {
                                                 i = 0;
-                                                dir = Direction.field_11039;
+                                                dir = Direction.WEST;
                                             } else if (gx == 1) {
                                                 i = 1;
-                                                dir = Direction.field_11039;
+                                                dir = Direction.WEST;
                                             } else if (gx == 2) {
                                                 i = 2;
-                                                dir = Direction.field_11043;
+                                                dir = Direction.NORTH;
                                             }
                                         } else if (gx == 2) {
                                             if (gz == 12559501) {
                                                 i = 3;
-                                                dir = Direction.field_11043;
+                                                dir = Direction.NORTH;
                                             } else if (gz == 12559502) {
                                                 i = 4;
-                                                dir = Direction.field_11034;
+                                                dir = Direction.EAST;
                                             }
                                         } else if (gz == 12559502) {
                                             if (gx == 1) {
                                                 i = 5;
-                                                dir = Direction.field_11034;
+                                                dir = Direction.EAST;
                                             } else if (gx == 0) {
                                                 i = 6;
-                                                dir = Direction.field_11035;
+                                                dir = Direction.SOUTH;
                                             }
                                         } else if (gx == 0 && gz == 12559501) {
                                             i = 7;
-                                            dir = Direction.field_11035;
+                                            dir = Direction.SOUTH;
                                         }
                                         if (i != -1) {
                                             int stepsFromTop = entranceY - 3 - y;
                                             int posInLoop = (stepsFromTop % 8 + 8) % 8;
                                             if (posInLoop == i) {
-                                                chunk.method_12010((BlockPos)pos, (BlockState)Blocks.field_10392.method_9564().method_11657((Property)StairBlock.field_11571, (Comparable)dir), 0);
+                                                chunk.setBlockState((BlockPos)pos, (BlockState)Blocks.STONE_BRICK_STAIRS.getDefaultState().with((Property)StairsBlock.FACING, (Comparable)dir), 0);
                                                 continue;
                                             }
                                             if (i % 2 == 1 && posInLoop == (i + 1) % 8) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
                                     if (gx == 0 && gz == 12559503 && (y == -62 || y == -61)) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10056.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.STONE_BRICKS.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (gz >= 12559000 && gz < 12570000 && y >= -63 && y <= 40) {
@@ -611,22 +611,22 @@ public class MixinChunkGenerator {
                                         if (y == localFloorY) {
                                             mixNoise = GreatSeaTerrain.noise2D((double)gx * 0.1, (double)gz * 0.1, 54321L);
                                             if (mixNoise > -0.2) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_37576.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.MUD.getDefaultState(), 0);
                                                 continue;
                                             }
                                             if (mixNoise > -0.5) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_29222.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.CRACKED_DEEPSLATE_BRICKS.getDefaultState(), 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_28900.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.DEEPSLATE_BRICKS.getDefaultState(), 0);
                                             continue;
                                         }
                                         mixNoise = GreatSeaTerrain.noise2D((double)gx * 0.1, (double)gz * 0.1, 12345L);
                                         if (mixNoise > 0.0) {
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_28900.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.DEEPSLATE_BRICKS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_29222.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.CRACKED_DEEPSLATE_BRICKS.getDefaultState(), 0);
                                         continue;
                                     }
                                     double freq = 0.012;
@@ -640,16 +640,16 @@ public class MixinChunkGenerator {
                                     double threshold = 0.0069 + thickNoise * 0.0035;
                                     if ((distSq1 < threshold || distSq2 < threshold) && distToDoor > 4.0) {
                                         double blockNoise = GreatSeaTerrain.noise3D((double)gx * 0.1, (double)y * 0.1, (double)gz * 0.1, 999L);
-                                        BlockState nState = blockNoise > 0.4 ? Blocks.field_37576.method_9564() : (blockNoise > 0.1 ? Blocks.field_29222.method_9564() : (blockNoise > -0.2 ? Blocks.field_28900.method_9564() : Blocks.field_28888.method_9564()));
-                                        chunk.method_12010((BlockPos)pos, nState, 0);
+                                        BlockState nState = blockNoise > 0.4 ? Blocks.MUD.getDefaultState() : (blockNoise > 0.1 ? Blocks.CRACKED_DEEPSLATE_BRICKS.getDefaultState() : (blockNoise > -0.2 ? Blocks.DEEPSLATE_BRICKS.getDefaultState() : Blocks.DEEPSLATE.getDefaultState()));
+                                        chunk.setBlockState((BlockPos)pos, nState, 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                     continue;
                                 }
                                 BlockState treeState = MixinChunkGenerator.unstableGen$getDarkforestTreeBlock(world, worldSeed, gx, y, gz);
                                 if (treeState != null && y >= groundY) {
-                                    chunk.method_12010((BlockPos)pos, treeState, 0);
+                                    chunk.setBlockState((BlockPos)pos, treeState, 0);
                                     continue;
                                 }
                                 if (y > groundY) {
@@ -658,37 +658,37 @@ public class MixinChunkGenerator {
                                         double grand = (double)(Math.abs(grassHash) % 100L) / 100.0;
                                         if (grand < 0.6) {
                                             if (grand < 0.2) {
-                                                chunk.method_12010((BlockPos)pos, Blocks.field_10479.method_9564(), 0);
+                                                chunk.setBlockState((BlockPos)pos, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                                 continue;
                                             }
                                             if (y + 1 <= topY) {
-                                                chunk.method_12010((BlockPos)pos, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12607), 0);
-                                                BlockPos above = pos.method_10084();
-                                                chunk.method_12010(above, (BlockState)Blocks.field_10214.method_9564().method_11657((Property)DoublePlantBlock.field_10929, (Comparable)DoubleBlockHalf.field_12609), 0);
+                                                chunk.setBlockState((BlockPos)pos, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.LOWER), 0);
+                                                BlockPos above = pos.up();
+                                                chunk.setBlockState(above, (BlockState)Blocks.TALL_GRASS.getDefaultState().with((Property)TallPlantBlock.HALF, (Comparable)DoubleBlockHalf.UPPER), 0);
                                                 continue;
                                             }
-                                            chunk.method_12010((BlockPos)pos, Blocks.field_10479.method_9564(), 0);
+                                            chunk.setBlockState((BlockPos)pos, Blocks.SHORT_GRASS.getDefaultState(), 0);
                                             continue;
                                         }
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                         continue;
                                     }
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y == groundY) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10219.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= groundY - 15) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10566.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.DIRT.getDefaultState(), 0);
                                     continue;
                                 }
                                 if (y >= botY + 5) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                             }
                         }
                     }
@@ -697,7 +697,7 @@ public class MixinChunkGenerator {
                         int groundY = (int)Math.round(targetHeight);
                         double mountainTopY = MixinChunkGenerator.unstableGen$getMountainHeight(gx, gz);
                         for (int y = topY; y >= botY; --y) {
-                            pos.method_10103(x, y, z);
+                            pos.set(x, y, z);
                             if (gz >= 12600700 && gz <= 12600900) {
                                 double fade = 1.0;
                                 if (gz < 12600750) {
@@ -712,98 +712,98 @@ public class MixinChunkGenerator {
                                     int rLow = (int)Math.round(roofBase - thickness / 2.0);
                                     int rHigh = (int)Math.round(roofBase + thickness / 2.0);
                                     if (y >= rLow && y <= rHigh) {
-                                        chunk.method_12010((BlockPos)pos, Blocks.field_10344.method_9564(), 0);
+                                        chunk.setBlockState((BlockPos)pos, Blocks.RED_SANDSTONE.getDefaultState(), 0);
                                         continue;
                                     }
                                 }
                             }
                             if (mountainTopY > 0.0 && y >= groundY && (double)y <= mountainTopY) {
-                                chunk.method_12010((BlockPos)pos, MixinChunkGenerator.unstableGen$getMountainBlock(gx, y, gz), 0);
+                                chunk.setBlockState((BlockPos)pos, MixinChunkGenerator.unstableGen$getMountainBlock(gx, y, gz), 0);
                                 continue;
                             }
                             if (y > groundY) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                                 continue;
                             }
                             if (y == groundY) {
                                 long surfaceHash = (long)gx * 739391L ^ (long)gz * 91873111L;
                                 if (Math.abs(surfaceHash) % 2L == 0L) {
-                                    chunk.method_12010((BlockPos)pos, Blocks.field_10534.method_9564(), 0);
+                                    chunk.setBlockState((BlockPos)pos, Blocks.RED_SAND.getDefaultState(), 0);
                                     continue;
                                 }
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10344.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.RED_SANDSTONE.getDefaultState(), 0);
                                 continue;
                             }
                             if (y >= groundY - 4) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10344.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.RED_SANDSTONE.getDefaultState(), 0);
                                 continue;
                             }
                             if (y >= botY + 5) {
                                 boolean deep = y < 0;
                                 long oreHash = (long)gx * 31298711L ^ (long)y * 999983L ^ (long)gz * 116129781L;
                                 long oreVal = Math.abs(oreHash) % 1000L;
-                                BlockState state = oreVal < 15L ? (deep ? Blocks.field_29219.method_9564() : Blocks.field_10418.method_9564()) : (oreVal < 25L ? (deep ? Blocks.field_29027.method_9564() : Blocks.field_10212.method_9564()) : (oreVal < 33L ? (deep ? Blocks.field_29221.method_9564() : Blocks.field_27120.method_9564()) : (oreVal < 37L ? (deep ? Blocks.field_29026.method_9564() : Blocks.field_10571.method_9564()) : (oreVal < 42L ? (deep ? Blocks.field_29030.method_9564() : Blocks.field_10080.method_9564()) : (oreVal < 44L ? (deep ? Blocks.field_29028.method_9564() : Blocks.field_10090.method_9564()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.field_29029.method_9564() : Blocks.field_10442.method_9564()) : (deep ? Blocks.field_28888.method_9564() : Blocks.field_10340.method_9564())))))));
-                                chunk.method_12010((BlockPos)pos, state, 0);
+                                BlockState state = oreVal < 15L ? (deep ? Blocks.DEEPSLATE_COAL_ORE.getDefaultState() : Blocks.COAL_ORE.getDefaultState()) : (oreVal < 25L ? (deep ? Blocks.DEEPSLATE_IRON_ORE.getDefaultState() : Blocks.IRON_ORE.getDefaultState()) : (oreVal < 33L ? (deep ? Blocks.DEEPSLATE_COPPER_ORE.getDefaultState() : Blocks.COPPER_ORE.getDefaultState()) : (oreVal < 37L ? (deep ? Blocks.DEEPSLATE_GOLD_ORE.getDefaultState() : Blocks.GOLD_ORE.getDefaultState()) : (oreVal < 42L ? (deep ? Blocks.DEEPSLATE_REDSTONE_ORE.getDefaultState() : Blocks.REDSTONE_ORE.getDefaultState()) : (oreVal < 44L ? (deep ? Blocks.DEEPSLATE_LAPIS_ORE.getDefaultState() : Blocks.LAPIS_ORE.getDefaultState()) : (oreVal < 46L && y < 16 ? (deep ? Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState() : Blocks.DIAMOND_ORE.getDefaultState()) : (deep ? Blocks.DEEPSLATE.getDefaultState() : Blocks.STONE.getDefaultState())))))));
+                                chunk.setBlockState((BlockPos)pos, state, 0);
                                 continue;
                             }
-                            chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                         }
                     }
                     if (gz < 12620000 || gz >= 12670000) continue;
                     double targetHeight = MixinChunkGenerator.unstableGen$getWarpforestHeight(gx, gz);
                     int groundY = (int)Math.round(targetHeight);
                     for (int y = topY; y >= botY; --y) {
-                        pos.method_10103(x, y, z);
+                        pos.set(x, y, z);
                         BlockState treeState = MixinChunkGenerator.unstableGen$getWarpforestTreeBlock(worldSeed, gx, y, gz);
                         if (treeState != null) {
-                            chunk.method_12010((BlockPos)pos, treeState, 0);
+                            chunk.setBlockState((BlockPos)pos, treeState, 0);
                             continue;
                         }
                         if (y > groundY) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
                         if (y == groundY) {
                             BlockState groundDecor = MixinChunkGenerator.unstableGen$getWarpforestGroundBlock(worldSeed, gx, gz);
                             if (groundDecor != null) {
-                                chunk.method_12010((BlockPos)pos, groundDecor, 0);
+                                chunk.setBlockState((BlockPos)pos, groundDecor, 0);
                                 continue;
                             }
-                            chunk.method_12010((BlockPos)pos, Blocks.field_22113.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.WARPED_NYLIUM.getDefaultState(), 0);
                             long plantHash = worldSeed ^ (long)gx * 739391L ^ (long)gz * 91873111L;
                             double prand = (double)(Math.abs(plantHash) % 100L) / 100.0;
                             if (!(prand < 0.12) || MixinChunkGenerator.unstableGen$getWarpforestTreeBlock(worldSeed, gx, y + 1, gz) != null) continue;
-                            pos.method_10103(x, y + 1, z);
+                            pos.set(x, y + 1, z);
                             if (prand < 0.08) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_22116.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.WARPED_ROOTS.getDefaultState(), 0);
                                 continue;
                             }
-                            chunk.method_12010((BlockPos)pos, Blocks.field_22114.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.WARPED_FUNGUS.getDefaultState(), 0);
                             continue;
                         }
                         if (y >= groundY - 4) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10515.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.NETHERRACK.getDefaultState(), 0);
                             continue;
                         }
                         if (y >= botY + 5) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                             continue;
                         }
-                        chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                        chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                     }
                 }
             }
-            BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
+            BlockPos.Mutable pos2 = new BlockPos.Mutable();
             for (int x = 0; x < 16; ++x) {
-                int gx = chunk.method_12004().method_8326() + x;
+                int gx = chunk.getPos().getStartX() + x;
                 for (int z = 0; z < 16; ++z) {
                     int gz = startZ + z;
                     if (gz < 12558000 || gz >= 12600000 || gz >= 12580000 && gz < 12600000) continue;
                     for (int y = topY; y >= botY; --y) {
-                        pos2.method_10103(x, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos2);
-                        if (!bs.method_27852(Blocks.field_10566) && !bs.method_27852(Blocks.field_10340) || !this.unstableGen$isExposedToAir(chunk, world, gx, y, gz, topY)) continue;
-                        chunk.method_12010((BlockPos)pos2, Blocks.field_10219.method_9564(), 0);
+                        pos2.set(x, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos2);
+                        if (!bs.isOf(Blocks.DIRT) && !bs.isOf(Blocks.STONE) || !this.unstableGen$isExposedToAir(chunk, world, gx, y, gz, topY)) continue;
+                        chunk.setBlockState((BlockPos)pos2, Blocks.GRASS_BLOCK.getDefaultState(), 0);
                     }
                 }
             }
@@ -817,54 +817,54 @@ public class MixinChunkGenerator {
             ci.cancel();
             return;
         }
-        if (chunk.method_12004().method_8326() >= 12575000 && chunk.method_12004().method_8326() < 12580000) {
-            int botY = chunk.method_31607();
-            int topY = botY + chunk.method_31605() - 1;
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        if (chunk.getPos().getStartX() >= 12575000 && chunk.getPos().getStartX() < 12580000) {
+            int botY = chunk.getBottomY();
+            int topY = botY + chunk.getHeight() - 1;
+            BlockPos.Mutable pos = new BlockPos.Mutable();
             for (int x = 0; x < 16; ++x) {
                 for (int z = 0; z < 16; ++z) {
                     boolean isExposed = true;
                     for (int y = topY; y >= botY; --y) {
-                        pos.method_10103(x, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (bs.method_27852(Blocks.field_10382) || bs.method_27852(Blocks.field_10164)) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
-                            bs = Blocks.field_10124.method_9564();
+                        pos.set(x, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (bs.isOf(Blocks.WATER) || bs.isOf(Blocks.LAVA)) {
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
+                            bs = Blocks.AIR.getDefaultState();
                         }
-                        if (bs.method_26215() || bs.method_26204() instanceof VegetationBlock) {
+                        if (bs.isAir() || bs.getBlock() instanceof PlantBlock) {
                             if (!isExposed) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                                chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                                 continue;
                             }
                             isExposed = true;
-                            if (bs.method_26215()) continue;
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            if (bs.isAir()) continue;
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
                         if (isExposed) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10491.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.SNOW_BLOCK.getDefaultState(), 0);
                             isExposed = false;
                             continue;
                         }
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                        chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                     }
                 }
             }
             ci.cancel();
         }
-        if (chunk.method_12004().method_8326() >= 12630000 && chunk.method_12004().method_8326() < 12650000) {
+        if (chunk.getPos().getStartX() >= 12630000 && chunk.getPos().getStartX() < 12650000) {
             ci.cancel();
         }
-        if (chunk.method_12004().method_8326() >= 12800902) {
-            int startX = chunk.method_12004().method_8326();
+        if (chunk.getPos().getStartX() >= 12800902) {
+            int startX = chunk.getPos().getStartX();
             if (startX == 12803488 && startZ == 17550816) {
                 UnstableGenerationMod.SERVER_TASKS.offer(() -> {
-                    ServerLevel w;
+                    ServerWorld w;
                     MinecraftServer server = UnstableGenerationMod.CACHED_SERVER;
-                    if (server != null && (w = server.method_3847(Level.field_25179)) != null) {
+                    if (server != null && (w = server.getWorld(World.OVERWORLD)) != null) {
                         String cmd = "place structure minecraft:desert_pyramid 12803498 102 17550821";
                         try {
-                            server.method_3734().method_9235().execute(cmd, server.method_3739().method_9227(w).method_9217());
+                            server.getCommandManager().getDispatcher().execute(cmd, server.getCommandSource().withWorld(w).withSilent());
                         }
                         catch (Exception e) {
                             UnstableGenerationMod.LOGGER.error("Failed to place pyramid at 12803498 102 17550821", (Throwable)e);
@@ -873,9 +873,9 @@ public class MixinChunkGenerator {
                 });
             }
             if (startX >= 12801940) {
-                int botY = chunk.method_31607();
-                int topY = botY + chunk.method_31605() - 1;
-                BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+                int botY = chunk.getBottomY();
+                int topY = botY + chunk.getHeight() - 1;
+                BlockPos.Mutable pos = new BlockPos.Mutable();
                 for (int x = 0; x < 16; ++x) {
                     BlockState bs;
                     int y;
@@ -884,25 +884,25 @@ public class MixinChunkGenerator {
                     if (gx >= 12802100) {
                         for (z = 0; z < 16; ++z) {
                             for (y = botY; y <= topY; ++y) {
-                                pos.method_10103(x, y, z);
-                                bs = chunk.method_8320((BlockPos)pos);
-                                if (!bs.method_27852(Blocks.field_10382) && !bs.method_27852(Blocks.field_10164)) continue;
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                                pos.set(x, y, z);
+                                bs = chunk.getBlockState((BlockPos)pos);
+                                if (!bs.isOf(Blocks.WATER) && !bs.isOf(Blocks.LAVA)) continue;
+                                chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             }
                         }
                         continue;
                     }
                     for (z = 0; z < 16; ++z) {
                         for (y = botY; y <= topY; ++y) {
-                            pos.method_10103(x, y, z);
-                            bs = chunk.method_8320((BlockPos)pos);
+                            pos.set(x, y, z);
+                            bs = chunk.getBlockState((BlockPos)pos);
                             if (y >= 60 && y <= 62) {
-                                if (bs.method_27852(Blocks.field_10382)) continue;
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10382.method_9564(), 0);
+                                if (bs.isOf(Blocks.WATER)) continue;
+                                chunk.setBlockState((BlockPos)pos, Blocks.WATER.getDefaultState(), 0);
                                 continue;
                             }
-                            if (bs.method_26215()) continue;
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            if (bs.isAir()) continue;
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                         }
                     }
                 }
@@ -911,9 +911,9 @@ public class MixinChunkGenerator {
         }
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="HEAD")}, cancellable=true)
-    private void unstableGen$removeConfigStructures(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
-        int startZ = chunk.method_12004().method_8328();
+    @Inject(method={"generateFeatures"}, at={@At(value="HEAD")}, cancellable=true)
+    private void unstableGen$removeConfigStructures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
+        int startZ = chunk.getPos().getStartZ();
         if (startZ + 15 >= 12580000 && startZ < 12590000) {
             return;
         }
@@ -922,51 +922,51 @@ public class MixinChunkGenerator {
             return;
         }
         boolean shouldWipe = false;
-        for (Map.Entry entry : chunk.method_12016().entrySet()) {
+        for (Map.Entry entry : chunk.getStructureStarts().entrySet()) {
             Structure structure = (Structure)entry.getKey();
-            String id = BuiltInRegistries.field_41147.method_10221((Object)structure.method_41618()).toString();
+            String id = Registries.STRUCTURE_TYPE.getId(structure.getType()).toString();
             if (!cfg.removeVillages || !id.contains("village")) continue;
             shouldWipe = true;
             break;
         }
         if (shouldWipe) {
-            chunk.method_12034(Collections.emptyMap());
-            chunk.method_12183(Collections.emptyMap());
+            chunk.setStructureStarts(Collections.emptyMap());
+            chunk.setStructureReferences(Collections.emptyMap());
         }
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="RETURN")})
-    private void unstableGen$vaultCleanup(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
+    @Inject(method={"generateFeatures"}, at={@At(value="RETURN")})
+    private void unstableGen$vaultCleanup(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
         UnstableConfig cfg = UnstableConfig.getInstance();
         if (!cfg.removeOminousVaults && !cfg.removeVaults) {
             return;
         }
-        int botY = chunk.method_31607();
-        int topY = botY + chunk.method_31605() - 1;
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int botY = chunk.getBottomY();
+        int topY = botY + chunk.getHeight() - 1;
+        BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int x = 0; x < 16; ++x) {
             for (int z = 0; z < 16; ++z) {
                 for (int y = botY; y <= topY; ++y) {
-                    pos.method_10103(x, y, z);
-                    BlockState bs = chunk.method_8320((BlockPos)pos);
-                    if (!bs.method_27852(Blocks.field_48851)) continue;
+                    pos.set(x, y, z);
+                    BlockState bs = chunk.getBlockState((BlockPos)pos);
+                    if (!bs.isOf(Blocks.VAULT)) continue;
                     boolean isOminous = bs.toString().contains("ominous=true");
                     if (cfg.removeVaults) {
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                         continue;
                     }
                     if (!cfg.removeOminousVaults || !isOminous) continue;
-                    chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                    chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                 }
             }
         }
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="HEAD")}, cancellable=true)
-    private void unstableGen$beachStructureCleanup(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
+    @Inject(method={"generateFeatures"}, at={@At(value="HEAD")}, cancellable=true)
+    private void unstableGen$beachStructureCleanup(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
         boolean isSpokelandsBridges;
-        int startX = chunk.method_12004().method_8326();
-        int startZ = chunk.method_12004().method_8328();
+        int startX = chunk.getPos().getStartX();
+        int startZ = chunk.getPos().getStartZ();
         boolean inXDonut = (double)startX >= -1000821.0 && (double)startX <= -250000.0;
         boolean inZDonut = (double)startZ >= -350821.0 && (double)startZ <= 350821.0;
         boolean isXBeach = inXDonut && inZDonut && ((double)startX >= -250821.0 || (double)startX <= -1000000.0);
@@ -975,24 +975,24 @@ public class MixinChunkGenerator {
         boolean isSpokelands = startZ + 15 >= 12552000 && startZ < 12600000;
         boolean bl = isSpokelandsBridges = startZ + 15 >= 12580000 && startZ < 12590000;
         if (isXBeach || isZBeach || isRepeatingFarlands || isSpokelands && !isSpokelandsBridges) {
-            chunk.method_12034(Collections.emptyMap());
-            chunk.method_12183(Collections.emptyMap());
+            chunk.setStructureStarts(Collections.emptyMap());
+            chunk.setStructureReferences(Collections.emptyMap());
         }
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="RETURN")})
-    private void unstableGen$farlandsPostFeatureCleanup(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
+    @Inject(method={"generateFeatures"}, at={@At(value="RETURN")})
+    private void unstableGen$farlandsPostFeatureCleanup(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
         int x;
         int gz;
         int z;
         int x2;
-        BlockPos.MutableBlockPos pos;
-        int startX = chunk.method_12004().method_8326();
-        int startZ = chunk.method_12004().method_8328();
-        int botY = chunk.method_31607();
-        int topY = botY + chunk.method_31605() - 1;
+        BlockPos.Mutable pos;
+        int startX = chunk.getPos().getStartX();
+        int startZ = chunk.getPos().getStartZ();
+        int botY = chunk.getBottomY();
+        int topY = botY + chunk.getHeight() - 1;
         if (botY <= -100) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             for (x2 = 0; x2 < 16; ++x2) {
                 int gx = startX + x2;
                 for (z = 0; z < 16; ++z) {
@@ -1000,38 +1000,38 @@ public class MixinChunkGenerator {
                     gz = startZ + z;
                     double soulNoise = GreatSeaTerrain.noise2D((double)gx / 30.0, (double)gz / 30.0, 4444L);
                     boolean soul = soulNoise > 0.65;
-                    BlockState base = soul ? Blocks.field_10114.method_9564() : Blocks.field_37576.method_9564();
+                    BlockState base = soul ? Blocks.SOUL_SAND.getDefaultState() : Blocks.MUD.getDefaultState();
                     for (y = botY; y <= -508; ++y) {
-                        pos.method_10103(x2, y, z);
-                        if (chunk.method_8320((BlockPos)pos).method_27852(Blocks.field_9987)) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_9987.method_9564(), 0);
+                        pos.set(x2, y, z);
+                        if (chunk.getBlockState((BlockPos)pos).isOf(Blocks.BEDROCK)) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.BEDROCK.getDefaultState(), 0);
                     }
                     for (y = -507; y <= -480; ++y) {
-                        pos.method_10103(x2, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (!bs.method_26215() && !bs.method_27852(Blocks.field_10164) && !bs.method_27852(Blocks.field_10382)) continue;
-                        chunk.method_12010((BlockPos)pos, base, 0);
+                        pos.set(x2, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (!bs.isAir() && !bs.isOf(Blocks.LAVA) && !bs.isOf(Blocks.WATER)) continue;
+                        chunk.setBlockState((BlockPos)pos, base, 0);
                     }
                 }
             }
         }
         if (startX == 12799984) {
             int cz = Math.floorDiv(startZ, 16);
-            BlockState[] cache = new BlockState[256 * chunk.method_31605()];
-            BlockPos.MutableBlockPos pos2 = new BlockPos.MutableBlockPos();
+            BlockState[] cache = new BlockState[256 * chunk.getHeight()];
+            BlockPos.Mutable pos2 = new BlockPos.Mutable();
             for (x = 0; x < 16; ++x) {
                 for (int z2 = 0; z2 < 16; ++z2) {
                     for (int y = botY; y <= topY; ++y) {
-                        pos2.method_10103(x, y, z2);
+                        pos2.set(x, y, z2);
                         int idx = x | z2 << 4 | y - botY << 8;
-                        cache[idx] = chunk.method_8320((BlockPos)pos2);
+                        cache[idx] = chunk.getBlockState((BlockPos)pos2);
                     }
                 }
             }
             unstableGen$decaySourceCache.put(cz, cache);
         }
         if (startX >= 12800000 && startX < 12802000) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             int cz = Math.floorDiv(startZ, 16);
             BlockState[] cache = unstableGen$decaySourceCache.get(cz);
             if (cache == null && startX >= 12800800) {
@@ -1058,8 +1058,8 @@ public class MixinChunkGenerator {
                     int cellSize = Math.max(1, (int)cellSizeD);
                     double steepness = fadeAlpha * fadeAlpha * 2.5;
                     int fallbackSurfY = -999;
-                    BlockState topBlock = Blocks.field_10219.method_9564();
-                    BlockState fillBlock = Blocks.field_10340.method_9564();
+                    BlockState topBlock = Blocks.GRASS_BLOCK.getDefaultState();
+                    BlockState fillBlock = Blocks.STONE.getDefaultState();
                     if (cache == null) {
                         int czDecay = Math.floorDiv(gz2, 16);
                         long hd = 0x78B5A92462B4FL ^ (long)czDecay * 2246822519L;
@@ -1106,37 +1106,37 @@ public class MixinChunkGenerator {
                         fallbackSurfY = (int)terrainHeight;
                         int biomeIdx = (int)(Math.abs(hd) % 20L);
                         if (biomeIdx == 8) {
-                            topBlock = Blocks.field_10102.method_9564();
-                            fillBlock = Blocks.field_9979.method_9564();
+                            topBlock = Blocks.SAND.getDefaultState();
+                            fillBlock = Blocks.SANDSTONE.getDefaultState();
                         } else if (biomeIdx == 9 || biomeIdx == 19) {
-                            topBlock = Blocks.field_10534.method_9564();
-                            fillBlock = Blocks.field_10415.method_9564();
+                            topBlock = Blocks.RED_SAND.getDefaultState();
+                            fillBlock = Blocks.TERRACOTTA.getDefaultState();
                         } else if (biomeIdx == 5 || biomeIdx == 6) {
-                            topBlock = Blocks.field_10491.method_9564();
+                            topBlock = Blocks.SNOW_BLOCK.getDefaultState();
                         } else if (biomeIdx == 17) {
-                            topBlock = Blocks.field_10402.method_9564();
+                            topBlock = Blocks.MYCELIUM.getDefaultState();
                         }
                     }
                     for (int y = botY; y <= topY; ++y) {
                         double rand;
                         BlockState srcBs;
-                        pos.method_10103(x, y, z3);
+                        pos.set(x, y, z3);
                         if (cache != null) {
                             int idx = x | z3 << 4 | y - botY << 8;
                             srcBs = cache[idx];
                         } else {
-                            srcBs = y <= fallbackSurfY ? (y == fallbackSurfY ? topBlock : (y >= fallbackSurfY - 4 ? fillBlock : Blocks.field_10340.method_9564())) : Blocks.field_10124.method_9564();
+                            srcBs = y <= fallbackSurfY ? (y == fallbackSurfY ? topBlock : (y >= fallbackSurfY - 4 ? fillBlock : Blocks.STONE.getDefaultState())) : Blocks.AIR.getDefaultState();
                         }
                         if (srcBs == null) {
-                            srcBs = Blocks.field_10124.method_9564();
+                            srcBs = Blocks.AIR.getDefaultState();
                         }
-                        if (srcBs.method_27852(Blocks.field_10164)) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        if (srcBs.isOf(Blocks.LAVA)) {
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
-                        if (srcBs.method_26215()) {
-                            if (chunk.method_8320((BlockPos)pos).method_26215()) continue;
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        if (srcBs.isAir()) {
+                            if (chunk.getBlockState((BlockPos)pos).isAir()) continue;
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
                         int modX = Math.floorMod(gx, cellSize);
@@ -1153,16 +1153,16 @@ public class MixinChunkGenerator {
                         bh ^= bh >>> 13;
                         bh *= 3266489909L;
                         if ((rand = (double)((bh ^= bh >>> 16) & Integer.MAX_VALUE) / 2.147483647E9) >= survivalProb) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
-                        chunk.method_12010((BlockPos)pos, srcBs, 0);
+                        chunk.setBlockState((BlockPos)pos, srcBs, 0);
                     }
                 }
             }
         }
         if (startX >= 12580000 && startX < 12600000) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             for (x2 = 0; x2 < 16; ++x2) {
                 for (int z4 = 0; z4 < 16; ++z4) {
                     int y;
@@ -1170,22 +1170,22 @@ public class MixinChunkGenerator {
                     boolean inValley = Math.abs(gz3) < 64;
                     int surfY = inValley ? 246 : 256;
                     for (y = botY; y <= surfY; ++y) {
-                        pos.method_10103(x2, y, z4);
-                        if (!chunk.method_8320((BlockPos)pos).method_26215()) continue;
-                        BlockState fill = y < surfY - 3 ? Blocks.field_10340.method_9564() : (y < surfY ? Blocks.field_10566.method_9564() : Blocks.field_10219.method_9564());
-                        chunk.method_12010((BlockPos)pos, fill, 0);
+                        pos.set(x2, y, z4);
+                        if (!chunk.getBlockState((BlockPos)pos).isAir()) continue;
+                        BlockState fill = y < surfY - 3 ? Blocks.STONE.getDefaultState() : (y < surfY ? Blocks.DIRT.getDefaultState() : Blocks.GRASS_BLOCK.getDefaultState());
+                        chunk.setBlockState((BlockPos)pos, fill, 0);
                     }
                     for (y = surfY + 1; y <= topY; ++y) {
-                        pos.method_10103(x2, y, z4);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (bs.method_26215() || bs.method_27852(Blocks.field_10539) || bs.method_27852(Blocks.field_42731) || bs.method_27852(Blocks.field_10035) || bs.method_27852(Blocks.field_10503) || bs.method_27852(Blocks.field_9988) || bs.method_27852(Blocks.field_10511) || bs.method_27852(Blocks.field_42729) || bs.method_27852(Blocks.field_10010) || bs.method_27852(Blocks.field_10431) || bs.method_27852(Blocks.field_10037) || bs.method_27852(Blocks.field_10477)) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        pos.set(x2, y, z4);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (bs.isAir() || bs.isOf(Blocks.BIRCH_LEAVES) || bs.isOf(Blocks.CHERRY_LEAVES) || bs.isOf(Blocks.DARK_OAK_LEAVES) || bs.isOf(Blocks.OAK_LEAVES) || bs.isOf(Blocks.SPRUCE_LEAVES) || bs.isOf(Blocks.BIRCH_LOG) || bs.isOf(Blocks.CHERRY_LOG) || bs.isOf(Blocks.DARK_OAK_LOG) || bs.isOf(Blocks.OAK_LOG) || bs.isOf(Blocks.SPRUCE_LOG) || bs.isOf(Blocks.SNOW)) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                     }
                 }
             }
         }
         if ((double)startX < -249500.0 && (double)startX >= -1001321.0) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             for (x2 = 0; x2 < 16; ++x2) {
                 int gx = startX + x2;
                 for (z = 0; z < 16; ++z) {
@@ -1205,122 +1205,122 @@ public class MixinChunkGenerator {
                     boolean bl2 = shouldFillWater = !(!betweenPeaks && !betweenNSPeaks || !inOcean && !inZBeach && !inXBeach);
                     if (shouldFillWater) {
                         for (y = botY; y <= 125; ++y) {
-                            pos.method_10103(x2, y, z);
-                            BlockState bs = chunk.method_8320((BlockPos)pos);
-                            if (bs.method_27852(Blocks.field_28411) || bs.method_27852(Blocks.field_37568) || bs.method_27852(Blocks.field_37569) || bs.method_27852(Blocks.field_28049) || bs.method_27852(Blocks.field_28048) || bs.method_27852(Blocks.field_28675) || bs.method_27852(Blocks.field_28676) || bs.method_27852(Blocks.field_28677) || bs.method_27852(Blocks.field_27161) || bs.method_27852(Blocks.field_27164) || bs.method_27852(Blocks.field_27163) || bs.method_27852(Blocks.field_27162) || bs.method_27852(Blocks.field_27160) || bs.method_27852(Blocks.field_27159) || bs.method_27852(Blocks.field_27114) || bs.method_27852(Blocks.field_29032) || bs.method_27852(Blocks.field_10260) || bs.method_27852(Blocks.field_28682) || bs.method_27852(Blocks.field_28684)) {
-                                chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
-                                bs = Blocks.field_10124.method_9564();
+                            pos.set(x2, y, z);
+                            BlockState bs = chunk.getBlockState((BlockPos)pos);
+                            if (bs.isOf(Blocks.GLOW_LICHEN) || bs.isOf(Blocks.SCULK) || bs.isOf(Blocks.SCULK_VEIN) || bs.isOf(Blocks.DRIPSTONE_BLOCK) || bs.isOf(Blocks.POINTED_DRIPSTONE) || bs.isOf(Blocks.CAVE_VINES) || bs.isOf(Blocks.CAVE_VINES_PLANT) || bs.isOf(Blocks.SPORE_BLOSSOM) || bs.isOf(Blocks.AMETHYST_CLUSTER) || bs.isOf(Blocks.SMALL_AMETHYST_BUD) || bs.isOf(Blocks.MEDIUM_AMETHYST_BUD) || bs.isOf(Blocks.LARGE_AMETHYST_BUD) || bs.isOf(Blocks.BUDDING_AMETHYST) || bs.isOf(Blocks.AMETHYST_BLOCK) || bs.isOf(Blocks.CALCITE) || bs.isOf(Blocks.SMOOTH_BASALT) || bs.isOf(Blocks.SPAWNER) || bs.isOf(Blocks.BIG_DRIPLEAF) || bs.isOf(Blocks.SMALL_DRIPLEAF)) {
+                                chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
+                                bs = Blocks.AIR.getDefaultState();
                             }
-                            if (!bs.method_26215() && !bs.method_27852(Blocks.field_10164)) continue;
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10382.method_9564(), 0);
+                            if (!bs.isAir() && !bs.isOf(Blocks.LAVA)) continue;
+                            chunk.setBlockState((BlockPos)pos, Blocks.WATER.getDefaultState(), 0);
                         }
                     }
                     for (y = botY; y <= topY; ++y) {
-                        pos.method_10103(x2, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (!bs.method_27852(Blocks.field_28411) && !bs.method_27852(Blocks.field_37568) && !bs.method_27852(Blocks.field_37569) && !bs.method_27852(Blocks.field_28049) && !bs.method_27852(Blocks.field_28048) && !bs.method_27852(Blocks.field_28675) && !bs.method_27852(Blocks.field_28676) && !bs.method_27852(Blocks.field_28677) && !bs.method_27852(Blocks.field_27161) && !bs.method_27852(Blocks.field_27164) && !bs.method_27852(Blocks.field_27163) && !bs.method_27852(Blocks.field_27162) && !bs.method_27852(Blocks.field_27160) && !bs.method_27852(Blocks.field_27159) && !bs.method_27852(Blocks.field_27114) && !bs.method_27852(Blocks.field_29032) && !bs.method_27852(Blocks.field_10260) && !bs.method_27852(Blocks.field_28682) && !bs.method_27852(Blocks.field_28684)) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        pos.set(x2, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (!bs.isOf(Blocks.GLOW_LICHEN) && !bs.isOf(Blocks.SCULK) && !bs.isOf(Blocks.SCULK_VEIN) && !bs.isOf(Blocks.DRIPSTONE_BLOCK) && !bs.isOf(Blocks.POINTED_DRIPSTONE) && !bs.isOf(Blocks.CAVE_VINES) && !bs.isOf(Blocks.CAVE_VINES_PLANT) && !bs.isOf(Blocks.SPORE_BLOSSOM) && !bs.isOf(Blocks.AMETHYST_CLUSTER) && !bs.isOf(Blocks.SMALL_AMETHYST_BUD) && !bs.isOf(Blocks.MEDIUM_AMETHYST_BUD) && !bs.isOf(Blocks.LARGE_AMETHYST_BUD) && !bs.isOf(Blocks.BUDDING_AMETHYST) && !bs.isOf(Blocks.AMETHYST_BLOCK) && !bs.isOf(Blocks.CALCITE) && !bs.isOf(Blocks.SMOOTH_BASALT) && !bs.isOf(Blocks.SPAWNER) && !bs.isOf(Blocks.BIG_DRIPLEAF) && !bs.isOf(Blocks.SMALL_DRIPLEAF)) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                     }
                     if (!onBeach) continue;
                     boolean hitSurface = false;
                     for (int y2 = 160; y2 >= botY; --y2) {
                         BlockState emptyState;
-                        pos.method_10103(x2, y2, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
+                        pos.set(x2, y2, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
                         boolean isUnderwater = shouldFillWater && y2 <= 125;
-                        BlockState blockState = emptyState = isUnderwater ? Blocks.field_10382.method_9564() : Blocks.field_10124.method_9564();
-                        if (bs.method_26204() instanceof VegetationBlock || bs.method_27852(Blocks.field_10029) || bs.method_27852(Blocks.field_10424)) {
-                            if (bs.method_27852(Blocks.field_10428)) {
+                        BlockState blockState = emptyState = isUnderwater ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState();
+                        if (bs.getBlock() instanceof PlantBlock || bs.isOf(Blocks.CACTUS) || bs.isOf(Blocks.SUGAR_CANE)) {
+                            if (bs.isOf(Blocks.DEAD_BUSH)) {
                                 boolean isOceanSide = shouldFillWater;
                                 if (!isOceanSide && !(Math.random() > 0.15)) continue;
-                                chunk.method_12010((BlockPos)pos, emptyState, 0);
+                                chunk.setBlockState((BlockPos)pos, emptyState, 0);
                                 continue;
                             }
-                            chunk.method_12010((BlockPos)pos, emptyState, 0);
+                            chunk.setBlockState((BlockPos)pos, emptyState, 0);
                             continue;
                         }
-                        if (bs.method_27852(Blocks.field_10219) || bs.method_27852(Blocks.field_10566) || bs.method_27852(Blocks.field_10255)) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10102.method_9564(), 0);
+                        if (bs.isOf(Blocks.GRASS_BLOCK) || bs.isOf(Blocks.DIRT) || bs.isOf(Blocks.GRAVEL)) {
+                            chunk.setBlockState((BlockPos)pos, Blocks.SAND.getDefaultState(), 0);
                         }
-                        if (!(bs.method_26215() || bs.method_27852(Blocks.field_10382) || bs.method_26204() instanceof VegetationBlock)) {
+                        if (!(bs.isAir() || bs.isOf(Blocks.WATER) || bs.getBlock() instanceof PlantBlock)) {
                             hitSurface = true;
                         }
-                        if (!hitSurface || !bs.method_26215() && !bs.method_27852(Blocks.field_10164) && !bs.method_27852(Blocks.field_10382)) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                        if (!hitSurface || !bs.isAir() && !bs.isOf(Blocks.LAVA) && !bs.isOf(Blocks.WATER)) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                     }
                 }
             }
         }
         if (Math.max(Math.abs(startX), Math.abs(startZ)) >= 12550000) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             for (x2 = 0; x2 < 16; ++x2) {
                 for (int z5 = 0; z5 < 16; ++z5) {
                     int gx = startX + x2;
                     gz = startZ + z5;
                     if (Math.max(Math.abs(gx), Math.abs(gz)) < 12550821 || gx >= 12801940 && gx < 12802100) continue;
                     for (int y = botY; y <= topY; ++y) {
-                        pos.method_10103(x2, y, z5);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (bs.method_27852(Blocks.field_10382) || bs.method_27852(Blocks.field_10164)) {
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
-                            bs = Blocks.field_10124.method_9564();
+                        pos.set(x2, y, z5);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (bs.isOf(Blocks.WATER) || bs.isOf(Blocks.LAVA)) {
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
+                            bs = Blocks.AIR.getDefaultState();
                         }
-                        if (!bs.method_27852(Blocks.field_28411) && !bs.method_27852(Blocks.field_37568) && !bs.method_27852(Blocks.field_37569) && !bs.method_27852(Blocks.field_28049) && !bs.method_27852(Blocks.field_28048) && !bs.method_27852(Blocks.field_28675) && !bs.method_27852(Blocks.field_28676) && !bs.method_27852(Blocks.field_28677) && !bs.method_27852(Blocks.field_27161) && !bs.method_27852(Blocks.field_27164) && !bs.method_27852(Blocks.field_27163) && !bs.method_27852(Blocks.field_27162) && !bs.method_27852(Blocks.field_27160) && !bs.method_27852(Blocks.field_27159) && !bs.method_27852(Blocks.field_27114) && !bs.method_27852(Blocks.field_29032) && !bs.method_27852(Blocks.field_10260) && !bs.method_27852(Blocks.field_28682) && !bs.method_27852(Blocks.field_28684)) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        if (!bs.isOf(Blocks.GLOW_LICHEN) && !bs.isOf(Blocks.SCULK) && !bs.isOf(Blocks.SCULK_VEIN) && !bs.isOf(Blocks.DRIPSTONE_BLOCK) && !bs.isOf(Blocks.POINTED_DRIPSTONE) && !bs.isOf(Blocks.CAVE_VINES) && !bs.isOf(Blocks.CAVE_VINES_PLANT) && !bs.isOf(Blocks.SPORE_BLOSSOM) && !bs.isOf(Blocks.AMETHYST_CLUSTER) && !bs.isOf(Blocks.SMALL_AMETHYST_BUD) && !bs.isOf(Blocks.MEDIUM_AMETHYST_BUD) && !bs.isOf(Blocks.LARGE_AMETHYST_BUD) && !bs.isOf(Blocks.BUDDING_AMETHYST) && !bs.isOf(Blocks.AMETHYST_BLOCK) && !bs.isOf(Blocks.CALCITE) && !bs.isOf(Blocks.SMOOTH_BASALT) && !bs.isOf(Blocks.SPAWNER) && !bs.isOf(Blocks.BIG_DRIPLEAF) && !bs.isOf(Blocks.SMALL_DRIPLEAF)) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                     }
                 }
             }
         }
         if (startX >= 12600000 && startX < 12630000) {
-            pos = new BlockPos.MutableBlockPos();
-            BlockPos.MutableBlockPos nPos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
+            BlockPos.Mutable nPos = new BlockPos.Mutable();
             for (int x3 = 0; x3 < 16; ++x3) {
                 for (z = 0; z < 16; ++z) {
                     for (int y = botY; y <= topY; ++y) {
-                        pos.method_10103(x3, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        if (!bs.method_27852(Blocks.field_10566) && !bs.method_27852(Blocks.field_10219)) continue;
+                        pos.set(x3, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        if (!bs.isOf(Blocks.DIRT) && !bs.isOf(Blocks.GRASS_BLOCK)) continue;
                         boolean isExposed = false;
                         if (x3 > 0) {
-                            nPos.method_10103(x3 - 1, y, z);
-                            if (chunk.method_8320((BlockPos)nPos).method_26215()) {
+                            nPos.set(x3 - 1, y, z);
+                            if (chunk.getBlockState((BlockPos)nPos).isAir()) {
                                 isExposed = true;
                             }
                         } else {
                             isExposed = true;
                         }
                         if (!isExposed && x3 < 15) {
-                            nPos.method_10103(x3 + 1, y, z);
-                            if (chunk.method_8320((BlockPos)nPos).method_26215()) {
+                            nPos.set(x3 + 1, y, z);
+                            if (chunk.getBlockState((BlockPos)nPos).isAir()) {
                                 isExposed = true;
                             }
                         } else if (x3 == 15) {
                             isExposed = true;
                         }
                         if (!isExposed && z > 0) {
-                            nPos.method_10103(x3, y, z - 1);
-                            if (chunk.method_8320((BlockPos)nPos).method_26215()) {
+                            nPos.set(x3, y, z - 1);
+                            if (chunk.getBlockState((BlockPos)nPos).isAir()) {
                                 isExposed = true;
                             }
                         } else if (z == 0) {
                             isExposed = true;
                         }
                         if (!isExposed && z < 15) {
-                            nPos.method_10103(x3, y, z + 1);
-                            if (chunk.method_8320((BlockPos)nPos).method_26215()) {
+                            nPos.set(x3, y, z + 1);
+                            if (chunk.getBlockState((BlockPos)nPos).isAir()) {
                                 isExposed = true;
                             }
                         } else if (z == 15) {
                             isExposed = true;
                         }
                         if (!isExposed) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
+                        chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
                     }
                 }
             }
         }
         if (startX >= 12570000 && startX < 12573000) {
-            pos = new BlockPos.MutableBlockPos();
+            pos = new BlockPos.Mutable();
             for (int x4 = 0; x4 < 16; ++x4) {
                 int gx = startX + x4;
                 for (z = 0; z < 16; ++z) {
@@ -1331,9 +1331,9 @@ public class MixinChunkGenerator {
                         double n2 = GreatSeaTerrain.noise2D((double)gx * 0.02, (double)gz * 0.02, 8888L);
                         double h = 75.0 + n1 * 40.0 + n2 * 10.0;
                         if (y <= -50) {
-                            pos.method_10103(x4, y, z);
-                            if (chunk.method_8320((BlockPos)pos).method_26215()) continue;
-                            chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                            pos.set(x4, y, z);
+                            if (chunk.getBlockState((BlockPos)pos).isAir()) continue;
+                            chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                             continue;
                         }
                         double m1 = GreatSeaTerrain.noise2D((double)gx * 0.01, (double)gz * 0.01, 7777L);
@@ -1341,11 +1341,11 @@ public class MixinChunkGenerator {
                         double m3 = GreatSeaTerrain.noise2D((double)gz * 0.02, (double)y * 0.05, 5555L);
                         double mask = m1 + m2 + m3;
                         if (!((double)y > h) && !(mask <= 0.4)) continue;
-                        pos.method_10103(x4, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pos);
-                        boolean bl = isVegetationOrStructure = bs.method_27852(Blocks.field_10219) || bs.method_27852(Blocks.field_10566) || bs.method_26164(BlockTags.field_15475) || bs.method_26164(BlockTags.field_15503) || bs.method_26164(BlockTags.field_15471) || bs.method_26164(BlockTags.field_17619) || bs.method_27852(Blocks.field_10167) || bs.method_27852(Blocks.field_10343) || bs.method_27852(Blocks.field_10477);
-                        if (bs.method_26215() || bs.method_27852(Blocks.field_10382) || isVegetationOrStructure) continue;
-                        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
+                        pos.set(x4, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pos);
+                        boolean bl = isVegetationOrStructure = bs.isOf(Blocks.GRASS_BLOCK) || bs.isOf(Blocks.DIRT) || bs.isIn(BlockTags.LOGS) || bs.isIn(BlockTags.LEAVES) || bs.isIn(BlockTags.PLANKS) || bs.isIn(BlockTags.WOODEN_FENCES) || bs.isOf(Blocks.RAIL) || bs.isOf(Blocks.COBWEB) || bs.isOf(Blocks.SNOW);
+                        if (bs.isAir() || bs.isOf(Blocks.WATER) || isVegetationOrStructure) continue;
+                        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
                     }
                 }
             }
@@ -1467,7 +1467,7 @@ public class MixinChunkGenerator {
                                 if (treeType != 1) break block27;
                                 double progress = (double)(targetY - tcY) / (double)H;
                                 double curveOffset = Math.sin(progress * Math.PI) * 2.5;
-                                double d = variant == 0 ? -3.0 : (slantX = variant == 2 ? 3.0 : 1.5);
+                                slantX = variant == 0 ? -3.0 : (variant == 2 ? 3.0 : 1.5);
                                 double slantZ = variant == 0 ? 3.0 : (variant == 2 ? -3.0 : -1.5);
                                 outX[count] = (double)tcX + progress * slantX + curveOffset;
                                 outZ[count] = (double)tcZ + progress * slantZ - curveOffset;
@@ -1650,7 +1650,7 @@ public class MixinChunkGenerator {
                         if (treeType != 1) break block29;
                         double progress = (double)(H - 3) / (double)H;
                         double curveOffset = Math.sin(progress * Math.PI) * 2.5;
-                        double d = variant == 0 ? -3.0 : (slantX = variant == 2 ? 3.0 : 1.5);
+                        slantX = variant == 0 ? -3.0 : (variant == 2 ? 3.0 : 1.5);
                         double slantZ = variant == 0 ? 3.0 : (variant == 2 ? -3.0 : -1.5);
                         int endX = (int)Math.round((double)tcX + progress * slantX + curveOffset);
                         int endZ = (int)Math.round((double)tcZ + progress * slantZ - curveOffset);
@@ -1813,399 +1813,399 @@ public class MixinChunkGenerator {
             closestDx = dx;
             closestDz = dz;
         }
-        Direction dir = Direction.field_11043;
+        Direction dir = Direction.NORTH;
         int dxInt = (int)Math.round(closestDx);
         int dzInt = (int)Math.round(closestDz);
         if (Math.abs(dxInt) > Math.abs(dzInt)) {
-            dir = dxInt > 0 ? Direction.field_11034 : Direction.field_11039;
+            dir = dxInt > 0 ? Direction.EAST : Direction.WEST;
         } else {
-            Direction direction = dir = dzInt > 0 ? Direction.field_11035 : Direction.field_11043;
+            Direction direction = dir = dzInt > 0 ? Direction.SOUTH : Direction.NORTH;
         }
         if (inTrunkCore) {
             roll = lr.nextDouble();
             if (treeType == 0) {
                 if (roll < 0.6) {
-                    return Blocks.field_10244.method_9564();
+                    return Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10010.method_9564();
+                    return Blocks.DARK_OAK_LOG.getDefaultState();
                 }
-                return Blocks.field_10178.method_9564();
+                return Blocks.DARK_OAK_WOOD.getDefaultState();
             }
             if (treeType == 1) {
                 if (roll < 0.6) {
-                    return Blocks.field_54716.method_9564();
+                    return Blocks.STRIPPED_PALE_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_54715.method_9564();
+                    return Blocks.PALE_OAK_LOG.getDefaultState();
                 }
-                return Blocks.field_54734.method_9564();
+                return Blocks.PALE_OAK_WOOD.getDefaultState();
             }
             if (treeType == 2) {
                 if (roll < 0.6) {
-                    return Blocks.field_10366.method_9564();
+                    return Blocks.STRIPPED_BIRCH_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10511.method_9564();
+                    return Blocks.BIRCH_LOG.getDefaultState();
                 }
-                return Blocks.field_10307.method_9564();
+                return Blocks.BIRCH_WOOD.getDefaultState();
             }
             if (treeType == 3) {
                 if (roll < 0.6) {
-                    return Blocks.field_42732.method_9564();
+                    return Blocks.STRIPPED_CHERRY_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_42729.method_9564();
+                    return Blocks.CHERRY_LOG.getDefaultState();
                 }
-                return Blocks.field_42733.method_9564();
+                return Blocks.CHERRY_WOOD.getDefaultState();
             }
             if (treeType == 4) {
                 if (roll < 0.6) {
-                    return Blocks.field_10436.method_9564();
+                    return Blocks.STRIPPED_SPRUCE_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10037.method_9564();
+                    return Blocks.SPRUCE_LOG.getDefaultState();
                 }
-                return Blocks.field_10155.method_9564();
+                return Blocks.SPRUCE_WOOD.getDefaultState();
             }
             if (treeType == 5) {
                 if (roll < 0.6) {
-                    return Blocks.field_10254.method_9564();
+                    return Blocks.STRIPPED_JUNGLE_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10306.method_9564();
+                    return Blocks.JUNGLE_LOG.getDefaultState();
                 }
-                return Blocks.field_10303.method_9564();
+                return Blocks.JUNGLE_WOOD.getDefaultState();
             }
             if (roll < 0.6) {
-                return Blocks.field_10622.method_9564();
+                return Blocks.STRIPPED_ACACIA_LOG.getDefaultState();
             }
             if (roll < 0.85) {
-                return Blocks.field_10533.method_9564();
+                return Blocks.ACACIA_LOG.getDefaultState();
             }
-            return Blocks.field_9999.method_9564();
+            return Blocks.ACACIA_WOOD.getDefaultState();
         }
         if (inTrunkShell) {
             roll = lr.nextDouble();
             if (treeType == 0) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_10616.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.DARK_OAK_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.25) {
-                        return Blocks.field_37546.method_9564();
+                        return Blocks.MANGROVE_ROOTS.getDefaultState();
                     }
                     if (roll < 0.35) {
-                        return Blocks.field_10500.method_9564();
+                        return Blocks.DARK_OAK_SLAB.getDefaultState();
                     }
                     if (roll < 0.45) {
-                        return Blocks.field_28681.method_9564();
+                        return Blocks.MOSS_BLOCK.getDefaultState();
                     }
-                    return roll < 0.75 ? Blocks.field_10244.method_9564() : Blocks.field_10010.method_9564();
+                    return roll < 0.75 ? Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState() : Blocks.DARK_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_10616.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.DARK_OAK_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_10500.method_9564();
+                    return Blocks.DARK_OAK_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_10246.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.DARK_OAK_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_10493.method_9564();
+                    return Blocks.DARK_OAK_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_10244.method_9564();
+                    return Blocks.STRIPPED_DARK_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10010.method_9564();
+                    return Blocks.DARK_OAK_LOG.getDefaultState();
                 }
-                return Blocks.field_10178.method_9564();
+                return Blocks.DARK_OAK_WOOD.getDefaultState();
             }
             if (treeType == 1) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_54726.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.PALE_OAK_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.3) {
-                        return Blocks.field_54727.method_9564();
+                        return Blocks.PALE_OAK_SLAB.getDefaultState();
                     }
-                    return roll < 0.7 ? Blocks.field_54716.method_9564() : Blocks.field_54715.method_9564();
+                    return roll < 0.7 ? Blocks.STRIPPED_PALE_OAK_LOG.getDefaultState() : Blocks.PALE_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_54726.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.PALE_OAK_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_54727.method_9564();
+                    return Blocks.PALE_OAK_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_54723.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.PALE_OAK_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_54724.method_9564();
+                    return Blocks.PALE_OAK_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_54716.method_9564();
+                    return Blocks.STRIPPED_PALE_OAK_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_54715.method_9564();
+                    return Blocks.PALE_OAK_LOG.getDefaultState();
                 }
-                return Blocks.field_54734.method_9564();
+                return Blocks.PALE_OAK_WOOD.getDefaultState();
             }
             if (treeType == 2) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_10408.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.BIRCH_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.3) {
-                        return Blocks.field_10257.method_9564();
+                        return Blocks.BIRCH_SLAB.getDefaultState();
                     }
-                    return roll < 0.7 ? Blocks.field_10366.method_9564() : Blocks.field_10511.method_9564();
+                    return roll < 0.7 ? Blocks.STRIPPED_BIRCH_LOG.getDefaultState() : Blocks.BIRCH_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_10408.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.BIRCH_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_10257.method_9564();
+                    return Blocks.BIRCH_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_10486.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.BIRCH_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_10417.method_9564();
+                    return Blocks.BIRCH_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_10366.method_9564();
+                    return Blocks.STRIPPED_BIRCH_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10511.method_9564();
+                    return Blocks.BIRCH_LOG.getDefaultState();
                 }
-                return Blocks.field_10307.method_9564();
+                return Blocks.BIRCH_WOOD.getDefaultState();
             }
             if (treeType == 3) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_42744.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.CHERRY_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.3) {
-                        return Blocks.field_42746.method_9564();
+                        return Blocks.CHERRY_SLAB.getDefaultState();
                     }
-                    return roll < 0.7 ? Blocks.field_42732.method_9564() : Blocks.field_42729.method_9564();
+                    return roll < 0.7 ? Blocks.STRIPPED_CHERRY_LOG.getDefaultState() : Blocks.CHERRY_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_42744.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.CHERRY_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_42746.method_9564();
+                    return Blocks.CHERRY_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_42740.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.CHERRY_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_42743.method_9564();
+                    return Blocks.CHERRY_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_42732.method_9564();
+                    return Blocks.STRIPPED_CHERRY_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_42729.method_9564();
+                    return Blocks.CHERRY_LOG.getDefaultState();
                 }
-                return Blocks.field_42733.method_9564();
+                return Blocks.CHERRY_WOOD.getDefaultState();
             }
             if (treeType == 4) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_10569.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.SPRUCE_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.25) {
-                        return Blocks.field_37576.method_9564();
+                        return Blocks.MUD.getDefaultState();
                     }
                     if (roll < 0.35) {
-                        return Blocks.field_10071.method_9564();
+                        return Blocks.SPRUCE_SLAB.getDefaultState();
                     }
-                    return roll < 0.7 ? Blocks.field_10436.method_9564() : Blocks.field_10037.method_9564();
+                    return roll < 0.7 ? Blocks.STRIPPED_SPRUCE_LOG.getDefaultState() : Blocks.SPRUCE_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_10569.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.SPRUCE_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_10071.method_9564();
+                    return Blocks.SPRUCE_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_10323.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.SPRUCE_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_10066.method_9564();
+                    return Blocks.SPRUCE_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_10436.method_9564();
+                    return Blocks.STRIPPED_SPRUCE_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10037.method_9564();
+                    return Blocks.SPRUCE_LOG.getDefaultState();
                 }
-                return Blocks.field_10155.method_9564();
+                return Blocks.SPRUCE_WOOD.getDefaultState();
             }
             if (treeType == 5) {
                 if (y <= tcY + 2) {
                     if (roll < 0.15) {
-                        return (BlockState)Blocks.field_10122.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.JUNGLE_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (roll < 0.3) {
-                        return Blocks.field_37546.method_9564();
+                        return Blocks.MANGROVE_ROOTS.getDefaultState();
                     }
-                    return roll < 0.7 ? Blocks.field_10254.method_9564() : Blocks.field_10306.method_9564();
+                    return roll < 0.7 ? Blocks.STRIPPED_JUNGLE_LOG.getDefaultState() : Blocks.JUNGLE_LOG.getDefaultState();
                 }
                 if (roll < 0.04) {
-                    return (BlockState)Blocks.field_10122.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.JUNGLE_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.08) {
-                    return Blocks.field_10617.method_9564();
+                    return Blocks.JUNGLE_SLAB.getDefaultState();
                 }
                 if (roll < 0.12) {
-                    return (BlockState)Blocks.field_10017.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.JUNGLE_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.15) {
-                    return Blocks.field_10553.method_9564();
+                    return Blocks.JUNGLE_BUTTON.getDefaultState();
                 }
                 if (roll < 0.55) {
-                    return Blocks.field_10254.method_9564();
+                    return Blocks.STRIPPED_JUNGLE_LOG.getDefaultState();
                 }
                 if (roll < 0.85) {
-                    return Blocks.field_10306.method_9564();
+                    return Blocks.JUNGLE_LOG.getDefaultState();
                 }
-                return Blocks.field_10303.method_9564();
+                return Blocks.JUNGLE_WOOD.getDefaultState();
             }
             if (y <= tcY + 2) {
                 if (roll < 0.15) {
-                    return (BlockState)Blocks.field_10256.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.ACACIA_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.3) {
-                    return Blocks.field_10031.method_9564();
+                    return Blocks.ACACIA_SLAB.getDefaultState();
                 }
-                return roll < 0.7 ? Blocks.field_10622.method_9564() : Blocks.field_10533.method_9564();
+                return roll < 0.7 ? Blocks.STRIPPED_ACACIA_LOG.getDefaultState() : Blocks.ACACIA_LOG.getDefaultState();
             }
             if (roll < 0.04) {
-                return (BlockState)Blocks.field_10256.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                return (BlockState)Blocks.ACACIA_STAIRS.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
             }
             if (roll < 0.08) {
-                return Blocks.field_10031.method_9564();
+                return Blocks.ACACIA_SLAB.getDefaultState();
             }
             if (roll < 0.12) {
-                return (BlockState)Blocks.field_10608.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                return (BlockState)Blocks.ACACIA_TRAPDOOR.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
             }
             if (roll < 0.15) {
-                return Blocks.field_10278.method_9564();
+                return Blocks.ACACIA_BUTTON.getDefaultState();
             }
             if (roll < 0.55) {
-                return Blocks.field_10622.method_9564();
+                return Blocks.STRIPPED_ACACIA_LOG.getDefaultState();
             }
             if (roll < 0.85) {
-                return Blocks.field_10533.method_9564();
+                return Blocks.ACACIA_LOG.getDefaultState();
             }
-            return Blocks.field_9999.method_9564();
+            return Blocks.ACACIA_WOOD.getDefaultState();
         }
         if (inTrunkOuter) {
             roll = lr.nextDouble();
             if (y > tcY + H / 2) {
                 if (roll < 0.03) {
                     if (treeType == 0) {
-                        return Blocks.field_10132.method_9564();
+                        return Blocks.DARK_OAK_FENCE.getDefaultState();
                     }
                     if (treeType == 1) {
-                        return Blocks.field_54728.method_9564();
+                        return Blocks.PALE_OAK_FENCE.getDefaultState();
                     }
                     if (treeType == 2) {
-                        return Blocks.field_10299.method_9564();
+                        return Blocks.BIRCH_FENCE.getDefaultState();
                     }
                     if (treeType == 3) {
-                        return Blocks.field_42747.method_9564();
+                        return Blocks.CHERRY_FENCE.getDefaultState();
                     }
                     if (treeType == 4) {
-                        return Blocks.field_10020.method_9564();
+                        return Blocks.SPRUCE_FENCE.getDefaultState();
                     }
                     if (treeType == 5) {
-                        return Blocks.field_10319.method_9564();
+                        return Blocks.JUNGLE_FENCE.getDefaultState();
                     }
-                    return Blocks.field_10144.method_9564();
+                    return Blocks.ACACIA_FENCE.getDefaultState();
                 }
                 if (roll < 0.05) {
                     if (treeType == 0) {
-                        return (BlockState)Blocks.field_10196.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.DARK_OAK_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (treeType == 1) {
-                        return (BlockState)Blocks.field_54730.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.PALE_OAK_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (treeType == 2) {
-                        return (BlockState)Blocks.field_10513.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.BIRCH_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (treeType == 3) {
-                        return (BlockState)Blocks.field_42745.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.CHERRY_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (treeType == 4) {
-                        return (BlockState)Blocks.field_10291.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.SPRUCE_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
                     if (treeType == 5) {
-                        return (BlockState)Blocks.field_10041.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                        return (BlockState)Blocks.JUNGLE_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                     }
-                    return (BlockState)Blocks.field_10457.method_9564().method_11657((Property)BlockStateProperties.field_12481, (Comparable)dir);
+                    return (BlockState)Blocks.ACACIA_FENCE_GATE.getDefaultState().with((Property)Properties.HORIZONTAL_FACING, (Comparable)dir);
                 }
                 if (roll < 0.07) {
                     if (treeType == 0) {
-                        return Blocks.field_37567.method_9564();
+                        return Blocks.MUD_BRICK_WALL.getDefaultState();
                     }
                     if (treeType == 1) {
-                        return Blocks.field_10625.method_9564();
+                        return Blocks.COBBLESTONE_WALL.getDefaultState();
                     }
                     if (treeType == 2) {
-                        return Blocks.field_10517.method_9564();
+                        return Blocks.DIORITE_WALL.getDefaultState();
                     }
                     if (treeType == 3) {
-                        return Blocks.field_23871.method_9564();
+                        return Blocks.BLACKSTONE_WALL.getDefaultState();
                     }
                     if (treeType == 4) {
-                        return Blocks.field_9990.method_9564();
+                        return Blocks.MOSSY_COBBLESTONE_WALL.getDefaultState();
                     }
                     if (treeType == 5) {
-                        return Blocks.field_37546.method_9564();
+                        return Blocks.MANGROVE_ROOTS.getDefaultState();
                     }
-                    return Blocks.field_10072.method_9564();
+                    return Blocks.GRANITE_WALL.getDefaultState();
                 }
                 if (roll < 0.09) {
                     if (treeType == 2) {
-                        return Blocks.field_10299.method_9564();
+                        return Blocks.BIRCH_FENCE.getDefaultState();
                     }
                     if (treeType == 3) {
-                        return Blocks.field_42747.method_9564();
+                        return Blocks.CHERRY_FENCE.getDefaultState();
                     }
                 }
                 if (roll < 0.1) {
-                    return Blocks.field_23985.method_9564();
+                    return Blocks.IRON_CHAIN.getDefaultState();
                 }
             } else if (y <= tcY) {
                 if (roll < 0.03) {
                     if (treeType == 0) {
-                        return Blocks.field_10500.method_9564();
+                        return Blocks.DARK_OAK_SLAB.getDefaultState();
                     }
                     if (treeType == 1) {
-                        return Blocks.field_54727.method_9564();
+                        return Blocks.PALE_OAK_SLAB.getDefaultState();
                     }
                     if (treeType == 2) {
-                        return Blocks.field_10257.method_9564();
+                        return Blocks.BIRCH_SLAB.getDefaultState();
                     }
                     if (treeType == 3) {
-                        return Blocks.field_42746.method_9564();
+                        return Blocks.CHERRY_SLAB.getDefaultState();
                     }
                     if (treeType == 4) {
-                        return Blocks.field_10071.method_9564();
+                        return Blocks.SPRUCE_SLAB.getDefaultState();
                     }
                     if (treeType == 5) {
-                        return Blocks.field_10617.method_9564();
+                        return Blocks.JUNGLE_SLAB.getDefaultState();
                     }
-                    return Blocks.field_10031.method_9564();
+                    return Blocks.ACACIA_SLAB.getDefaultState();
                 }
                 if (roll < 0.05) {
-                    return Blocks.field_28680.method_9564();
+                    return Blocks.MOSS_CARPET.getDefaultState();
                 }
             }
             return null;
@@ -2214,86 +2214,86 @@ public class MixinChunkGenerator {
             roll = lr.nextDouble();
             if (treeType == 0) {
                 if (roll < 0.6) {
-                    return (BlockState)Blocks.field_10035.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.DARK_OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.8) {
-                    return (BlockState)Blocks.field_28674.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.92) {
-                    return (BlockState)Blocks.field_28673.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (treeType == 1) {
                 if (gz >= 12556000 && gz < 12558000) {
-                    return (BlockState)Blocks.field_54714.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.PALE_OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.7) {
-                    return (BlockState)Blocks.field_54714.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.PALE_OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.88) {
-                    return (BlockState)Blocks.field_10539.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.BIRCH_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (treeType == 2) {
                 if (roll < 0.65) {
-                    return (BlockState)Blocks.field_10539.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.BIRCH_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.8) {
-                    return (BlockState)Blocks.field_28673.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.92) {
-                    return (BlockState)Blocks.field_28674.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (treeType == 3) {
                 if (roll < 0.7) {
-                    return (BlockState)Blocks.field_42731.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.CHERRY_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.85) {
-                    return (BlockState)Blocks.field_28674.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.95) {
-                    return Blocks.field_42750.method_9564();
+                    return Blocks.PINK_PETALS.getDefaultState();
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (treeType == 4) {
                 if (roll < 0.7) {
-                    return (BlockState)Blocks.field_9988.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.SPRUCE_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.85) {
-                    return (BlockState)Blocks.field_28673.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.95) {
-                    return (BlockState)Blocks.field_10503.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (treeType == 5) {
                 if (roll < 0.65) {
-                    return (BlockState)Blocks.field_10335.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.JUNGLE_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.8) {
-                    return (BlockState)Blocks.field_28673.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
                 if (roll < 0.92) {
-                    return (BlockState)Blocks.field_10503.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                    return (BlockState)Blocks.OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
                 }
-                return Blocks.field_28681.method_9564();
+                return Blocks.MOSS_BLOCK.getDefaultState();
             }
             if (roll < 0.7) {
-                return (BlockState)Blocks.field_10098.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                return (BlockState)Blocks.ACACIA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
             }
             if (roll < 0.85) {
-                return (BlockState)Blocks.field_28674.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                return (BlockState)Blocks.FLOWERING_AZALEA_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
             }
             if (roll < 0.95) {
-                return (BlockState)Blocks.field_10335.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+                return (BlockState)Blocks.JUNGLE_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
             }
-            return Blocks.field_28681.method_9564();
+            return Blocks.MOSS_BLOCK.getDefaultState();
         }
         boolean leafAbove = MixinChunkGenerator.unstableGen$isLeafBlock(treeType, variant, tcX, tcY, tcZ, H, gx, y + 1, gz, leafNoise, treeSeed);
         if (leafAbove) {
@@ -2302,60 +2302,60 @@ public class MixinChunkGenerator {
                 boolean isDarkforest;
                 boolean bl = isDarkforest = gz >= 12558000 && gz < 12580000;
                 if (roll2 < 0.12) {
-                    return Blocks.field_28675.method_9564();
+                    return Blocks.CAVE_VINES.getDefaultState();
                 }
                 if (roll2 < 0.17 && !isDarkforest) {
-                    return Blocks.field_16541.method_9564();
+                    return Blocks.LANTERN.getDefaultState();
                 }
                 if (roll2 < 0.25) {
-                    return Blocks.field_28411.method_9564();
+                    return Blocks.GLOW_LICHEN.getDefaultState();
                 }
             } else if (treeType == 1) {
                 if (gz < 12556000 || gz >= 12558000) {
                     if (roll2 < 0.2) {
-                        return Blocks.field_22123.method_9564();
+                        return Blocks.WEEPING_VINES.getDefaultState();
                     }
                     if (roll2 < 0.3) {
-                        return Blocks.field_28677.method_9564();
+                        return Blocks.SPORE_BLOSSOM.getDefaultState();
                     }
                 }
             } else if (treeType == 2) {
                 if (roll2 < 0.18) {
-                    return Blocks.field_10597.method_9564();
+                    return Blocks.VINE.getDefaultState();
                 }
                 if (roll2 < 0.28) {
-                    return Blocks.field_28411.method_9564();
+                    return Blocks.GLOW_LICHEN.getDefaultState();
                 }
             } else if (treeType == 3) {
                 if (roll2 < 0.08) {
-                    return Blocks.field_28677.method_9564();
+                    return Blocks.SPORE_BLOSSOM.getDefaultState();
                 }
                 if (roll2 < 0.22) {
-                    return Blocks.field_42750.method_9564();
+                    return Blocks.PINK_PETALS.getDefaultState();
                 }
                 if (roll2 < 0.3) {
-                    return Blocks.field_28686.method_9564();
+                    return Blocks.HANGING_ROOTS.getDefaultState();
                 }
             } else if (treeType == 4) {
                 if (roll2 < 0.08) {
-                    return Blocks.field_16541.method_9564();
+                    return Blocks.LANTERN.getDefaultState();
                 }
                 if (roll2 < 0.18) {
-                    return Blocks.field_28686.method_9564();
+                    return Blocks.HANGING_ROOTS.getDefaultState();
                 }
             } else if (treeType == 5) {
                 if (roll2 < 0.22) {
-                    return Blocks.field_10597.method_9564();
+                    return Blocks.VINE.getDefaultState();
                 }
                 if (roll2 < 0.3) {
-                    return Blocks.field_28686.method_9564();
+                    return Blocks.HANGING_ROOTS.getDefaultState();
                 }
             } else if (treeType == 6) {
                 if (roll2 < 0.08) {
-                    return Blocks.field_28677.method_9564();
+                    return Blocks.SPORE_BLOSSOM.getDefaultState();
                 }
                 if (roll2 < 0.18) {
-                    return Blocks.field_28686.method_9564();
+                    return Blocks.HANGING_ROOTS.getDefaultState();
                 }
             }
         }
@@ -2415,15 +2415,15 @@ public class MixinChunkGenerator {
                 if (!(cr.nextDouble() < 0.45) || !((distSqH = (dx2 = (double)(gx - (centerX = cx * 85 + 20 + cr.nextInt(45)))) * dx2 + (dz2 = (double)(gz - (centerZ = 12620000 + cz * 85 + 20 + cr.nextInt(45)))) * dz2) <= (outerRadSq = ((baseRadius = 12.0 + cr.nextDouble() * 12.0) + 10.0) * (baseRadius + 10.0))) || !((distH = Math.sqrt(distSqH)) <= baseRadius + 4.0 + (noise = Math.sin((double)gx * 0.3) * Math.cos((double)gz * 0.3)) * 6.0)) continue;
                 double sculkNoise = Math.sin((double)gx * 0.6) * Math.cos((double)gz * 0.6);
                 if (sculkNoise > 0.65) {
-                    return Blocks.field_37568.method_9564();
+                    return Blocks.SCULK.getDefaultState();
                 }
-                return Blocks.field_37576.method_9564();
+                return Blocks.MUD.getDefaultState();
             }
         }
         return null;
     }
 
-    private static BlockState unstableGen$getDarkforestTreeBlock(WorldGenLevel world, long worldSeed, int gx, int y, int gz) {
+    private static BlockState unstableGen$getDarkforestTreeBlock(StructureWorldAccess world, long worldSeed, int gx, int y, int gz) {
         int cellX = Math.floorDiv(gx, 13);
         int cellZ = Math.floorDiv(gz, 13);
         for (int dx = -1; dx <= 1; ++dx) {
@@ -2457,7 +2457,7 @@ public class MixinChunkGenerator {
         return null;
     }
 
-    private static BlockState unstableGen$getWartsfieldTreeBlock(WorldGenLevel world, long worldSeed, int gx, int y, int gz) {
+    private static BlockState unstableGen$getWartsfieldTreeBlock(StructureWorldAccess world, long worldSeed, int gx, int y, int gz) {
         int cellX = Math.floorDiv(gx, 13);
         int cellZ = Math.floorDiv(gz, 13);
         for (int dx = -1; dx <= 1; ++dx) {
@@ -2475,7 +2475,7 @@ public class MixinChunkGenerator {
                 int cz = cellZ + dz;
                 long cellSeed = worldSeed ^ (long)cx * 31298711L ^ (long)cz * 116129781L ^ 0x22B8L;
                 Random rand = new Random(cellSeed);
-                if (!(rand.nextDouble() < 0.6) || (tcY = world.method_8624(Heightmap.Types.field_13194, tcX = cx * 13 + 2 + rand.nextInt(9), tcZ = cz * 13 + 2 + rand.nextInt(9))) < 30) continue;
+                if (!(rand.nextDouble() < 0.6) || (tcY = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, tcX = cx * 13 + 2 + rand.nextInt(9), tcZ = cz * 13 + 2 + rand.nextInt(9))) < 30) continue;
                 int treeType = 1;
                 int variant = rand.nextInt(3);
                 int n = H = variant == 1 ? 20 + rand.nextInt(5) : 12 + rand.nextInt(8);
@@ -2596,24 +2596,24 @@ public class MixinChunkGenerator {
                             break;
                         }
                         if (isLightning) {
-                            return Blocks.field_10271.method_9564();
+                            return Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState();
                         }
                         if (isFroglight) {
-                            return Blocks.field_37573.method_9564();
+                            return Blocks.VERDANT_FROGLIGHT.getDefaultState();
                         }
                         double angle2 = Math.atan2(dz2, dx2);
                         double spotVal = Math.sin(angle2 * (spotFreqX = 2.0 + cr.nextDouble() * 2.0) + (double)y * (spotFreqY = 0.04 + cr.nextDouble() * 0.04)) * Math.cos(angle2 * 1.5 - (double)y * 0.02) + Math.sin((double)y * 0.08) * 0.35;
                         if (spotVal > 0.32) {
-                            return Blocks.field_10297.method_9564();
+                            return Blocks.DARK_PRISMARINE.getDefaultState();
                         }
                         double hyphaeVal = Math.sin(angle2 * 4.0 - (double)y * 0.07) * Math.cos(angle2 * 2.5 + (double)y * 0.05) + Math.sin((double)y * 0.035) * 0.45;
                         if (hyphaeVal > -0.15 || spotVal > 0.12) {
-                            return Blocks.field_22503.method_9564();
+                            return Blocks.WARPED_HYPHAE.getDefaultState();
                         }
                         if ((double)y <= centerGround + 12.0 && (sculkTreeNoise = Math.sin((double)gx * 0.5) * Math.cos((double)gz * 0.5) * Math.sin((double)y * 0.5)) > 0.45) {
-                            return Blocks.field_37568.method_9564();
+                            return Blocks.SCULK.getDefaultState();
                         }
-                        return Blocks.field_37576.method_9564();
+                        return Blocks.MUD.getDefaultState();
                     }
                 }
                 if (!((double)y >= centerGround + (double)height - 18.0) || !((double)y <= centerGround + (double)height + 100.0)) continue;
@@ -2687,16 +2687,16 @@ public class MixinChunkGenerator {
                     double angle = Math.atan2(dz2, dx2);
                     double spotVal = Math.sin(angle * 3.0 + (double)y * 0.07) * Math.cos(angle * 2.0 - (double)y * 0.04) + Math.sin((double)y * 0.12) * 0.35;
                     if (spotVal > 0.32) {
-                        return Blocks.field_10297.method_9564();
+                        return Blocks.DARK_PRISMARINE.getDefaultState();
                     }
                     double hyphaeVal = Math.sin(angle * 4.0 - (double)y * 0.08) * Math.cos(angle * 2.5 + (double)y * 0.06) + Math.sin((double)y * 0.04) * 0.45;
                     if (hyphaeVal > -0.15 || spotVal > 0.12) {
-                        return Blocks.field_22503.method_9564();
+                        return Blocks.WARPED_HYPHAE.getDefaultState();
                     }
-                    return Blocks.field_37576.method_9564();
+                    return Blocks.MUD.getDefaultState();
                 }
                 if (!isLeaf) continue;
-                return Blocks.field_22115.method_9564();
+                return Blocks.WARPED_WART_BLOCK.getDefaultState();
             }
         }
         return null;
@@ -2811,48 +2811,48 @@ public class MixinChunkGenerator {
             case 0: 
             case 1: 
             case 2: {
-                return Blocks.field_10184.method_9564();
+                return Blocks.ORANGE_TERRACOTTA.getDefaultState();
             }
             case 3: {
-                return Blocks.field_10415.method_9564();
+                return Blocks.TERRACOTTA.getDefaultState();
             }
             case 4: 
             case 5: {
-                return Blocks.field_10143.method_9564();
+                return Blocks.YELLOW_TERRACOTTA.getDefaultState();
             }
             case 6: {
-                return Blocks.field_10611.method_9564();
+                return Blocks.WHITE_TERRACOTTA.getDefaultState();
             }
             case 7: 
             case 8: 
             case 9: {
-                return Blocks.field_10328.method_9564();
+                return Blocks.RED_TERRACOTTA.getDefaultState();
             }
             case 10: {
-                return Blocks.field_10123.method_9564();
+                return Blocks.BROWN_TERRACOTTA.getDefaultState();
             }
             case 11: 
             case 12: 
             case 13: 
             case 14: {
-                return Blocks.field_10344.method_9564();
+                return Blocks.RED_SANDSTONE.getDefaultState();
             }
             case 15: 
             case 16: {
-                return Blocks.field_10184.method_9564();
+                return Blocks.ORANGE_TERRACOTTA.getDefaultState();
             }
         }
-        return Blocks.field_10415.method_9564();
+        return Blocks.TERRACOTTA.getDefaultState();
     }
 
-    @Inject(method={"method_12102"}, at={@At(value="RETURN")})
-    private void unstableGen$clearPlainsTrees(WorldGenLevel world, ChunkAccess chunk, StructureManager structureAccessor, CallbackInfo ci) {
-        int botY = chunk.method_31607();
-        int topY = botY + chunk.method_31605() - 1;
-        int sX = chunk.method_12004().method_8326();
-        int sZ = chunk.method_12004().method_8328();
+    @Inject(method={"generateFeatures"}, at={@At(value="RETURN")})
+    private void unstableGen$clearPlainsTrees(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor, CallbackInfo ci) {
+        int botY = chunk.getBottomY();
+        int topY = botY + chunk.getHeight() - 1;
+        int sX = chunk.getPos().getStartX();
+        int sZ = chunk.getPos().getStartZ();
         if (botY == -64 && topY >= 319 && Math.max(Math.abs(sX), Math.abs(sZ)) < 12550000) {
-            BlockPos.MutableBlockPos pPos = new BlockPos.MutableBlockPos();
+            BlockPos.Mutable pPos = new BlockPos.Mutable();
             for (int x = 0; x < 16; ++x) {
                 for (int z = 0; z < 16; ++z) {
                     int gx = sX + x;
@@ -2860,17 +2860,17 @@ public class MixinChunkGenerator {
                     double flatArea = GreatSeaTerrain.noise2D((double)gx / 400.0, (double)gz / 400.0, 54321L);
                     if (!(flatArea > 0.5)) continue;
                     int surfY = 250;
-                    pPos.method_10103(x, surfY, z);
-                    while (surfY > botY && chunk.method_8320((BlockPos)pPos).method_26215()) {
-                        pPos.method_10103(x, --surfY, z);
+                    pPos.set(x, surfY, z);
+                    while (surfY > botY && chunk.getBlockState((BlockPos)pPos).isAir()) {
+                        pPos.set(x, --surfY, z);
                     }
-                    Holder biome = chunk.method_16359(x / 4, surfY / 4, z / 4);
-                    if (!biome.method_40230().isPresent() || !((ResourceKey)biome.method_40230().get()).method_29177().method_12832().equals("plains")) continue;
+                    RegistryEntry biome = chunk.getBiomeForNoiseGen(x / 4, surfY / 4, z / 4);
+                    if (!biome.getKey().isPresent() || !((RegistryKey)biome.getKey().get()).getValue().getPath().equals("plains")) continue;
                     for (int y = surfY + 1; y <= surfY + 20; ++y) {
-                        pPos.method_10103(x, y, z);
-                        BlockState bs = chunk.method_8320((BlockPos)pPos);
-                        if (!bs.method_26164(BlockTags.field_15475) && !bs.method_26164(BlockTags.field_15503)) continue;
-                        chunk.method_12010((BlockPos)pPos, Blocks.field_10124.method_9564(), 0);
+                        pPos.set(x, y, z);
+                        BlockState bs = chunk.getBlockState((BlockPos)pPos);
+                        if (!bs.isIn(BlockTags.LOGS) && !bs.isIn(BlockTags.LEAVES)) continue;
+                        chunk.setBlockState((BlockPos)pPos, Blocks.AIR.getDefaultState(), 0);
                     }
                 }
             }

@@ -2,7 +2,7 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.util.Mth
+ *  net.minecraft.util.math.MathHelper
  *  org.spongepowered.asm.mixin.Mixin
  *  org.spongepowered.asm.mixin.injection.At
  *  org.spongepowered.asm.mixin.injection.Inject
@@ -10,15 +10,15 @@
  */
 package net.unstablegeneration.mixin;
 
-import net.minecraft.util.Mth;
+import net.minecraft.util.math.MathHelper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value={Mth.class})
+@Mixin(value={MathHelper.class})
 public class MixinMathHelper {
-    @Inject(method={"method_15350"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method={"clamp"}, at={@At(value="HEAD")}, cancellable=true)
     private static void unclampCoordinateLimits(double value, double min, double max, CallbackInfoReturnable<Double> cir) {
         if (max == 2.9999999E7 || max == 3.0E7 || max == 2.9999999E7 || max == 3.0E7) {
             cir.setReturnValue(value);

@@ -6,11 +6,11 @@
  *  com.mojang.datafixers.kinds.Applicative
  *  com.mojang.serialization.MapCodec
  *  com.mojang.serialization.codecs.RecordCodecBuilder
- *  net.minecraft.util.KeyDispatchDataCodec
- *  net.minecraft.world.level.levelgen.DensityFunction
- *  net.minecraft.world.level.levelgen.DensityFunction$ContextProvider
- *  net.minecraft.world.level.levelgen.DensityFunction$FunctionContext
- *  net.minecraft.world.level.levelgen.DensityFunction$Visitor
+ *  net.minecraft.util.dynamic.CodecHolder
+ *  net.minecraft.world.gen.densityfunction.DensityFunction
+ *  net.minecraft.world.gen.densityfunction.DensityFunction$DensityFunctionVisitor
+ *  net.minecraft.world.gen.densityfunction.DensityFunction$EachApplier
+ *  net.minecraft.world.gen.densityfunction.DensityFunction$NoisePos
  */
 package net.unstablegeneration;
 
@@ -18,20 +18,20 @@ import com.mojang.datafixers.kinds.App;
 import com.mojang.datafixers.kinds.Applicative;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.util.dynamic.CodecHolder;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
 import net.unstablegeneration.GreatSeaTerrain;
 
 public record GreatSeaSurfaceFunction(DensityFunction normalLevel) implements DensityFunction
 {
-    public static final MapCodec<GreatSeaSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("normal").forGetter(GreatSeaSurfaceFunction::normalLevel)).apply(instance, GreatSeaSurfaceFunction::new));
-    public static final KeyDispatchDataCodec<GreatSeaSurfaceFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
+    public static final MapCodec<GreatSeaSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("normal").forGetter(GreatSeaSurfaceFunction::normalLevel)).apply(instance, GreatSeaSurfaceFunction::new));
+    public static final CodecHolder<GreatSeaSurfaceFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
 
-    public double method_40464(DensityFunction.FunctionContext pos) {
+    public double sample(DensityFunction.NoisePos pos) {
         boolean inOcean;
-        double x = pos.comp_371();
-        double z = pos.comp_373();
-        double val = this.normalLevel.method_40464(pos);
+        double x = pos.blockX();
+        double z = pos.blockZ();
+        double val = this.normalLevel.sample(pos);
         if (!GreatSeaTerrain.inGreatSeaZone(x, z)) {
             return val;
         }
@@ -45,23 +45,23 @@ public record GreatSeaSurfaceFunction(DensityFunction normalLevel) implements De
         return val * (1.0 - blend) + targetHeight * blend;
     }
 
-    public void method_40470(double[] densities, DensityFunction.ContextProvider applier) {
-        applier.method_40478(densities, (DensityFunction)this);
+    public void fill(double[] densities, DensityFunction.EachApplier applier) {
+        applier.fill(densities, (DensityFunction)this);
     }
 
-    public DensityFunction method_40469(DensityFunction.Visitor visitor) {
-        return visitor.apply((DensityFunction)new GreatSeaSurfaceFunction(this.normalLevel.method_40469(visitor)));
+    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
+        return visitor.apply((DensityFunction)new GreatSeaSurfaceFunction(this.normalLevel.apply(visitor)));
     }
 
-    public double comp_377() {
+    public double minValue() {
         return -64.0;
     }
 
-    public double comp_378() {
+    public double maxValue() {
         return 320.0;
     }
 
-    public KeyDispatchDataCodec<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 }

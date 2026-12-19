@@ -3,26 +3,26 @@
  * 
  * Could not load the following classes:
  *  com.mojang.serialization.MapCodec
- *  net.minecraft.util.KeyDispatchDataCodec
- *  net.minecraft.world.level.levelgen.DensityFunction
- *  net.minecraft.world.level.levelgen.DensityFunction$FunctionContext
- *  net.minecraft.world.level.levelgen.DensityFunction$SimpleFunction
+ *  net.minecraft.util.dynamic.CodecHolder
+ *  net.minecraft.world.gen.densityfunction.DensityFunction
+ *  net.minecraft.world.gen.densityfunction.DensityFunction$Base
+ *  net.minecraft.world.gen.densityfunction.DensityFunction$NoisePos
  */
 package net.unstablegeneration;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.world.level.levelgen.DensityFunction;
+import net.minecraft.util.dynamic.CodecHolder;
+import net.minecraft.world.gen.densityfunction.DensityFunction;
 
-public record FurtherlandsFunction() implements DensityFunction.SimpleFunction
+public record FurtherlandsFunction() implements DensityFunction.Base
 {
     public static final MapCodec<FurtherlandsFunction> AXIS_VALUE_CODEC = MapCodec.unit(new FurtherlandsFunction());
-    public static final KeyDispatchDataCodec<FurtherlandsFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
+    public static final CodecHolder<FurtherlandsFunction> CODEC_HOLDER = CodecHolder.of(AXIS_VALUE_CODEC);
 
-    public double method_40464(DensityFunction.FunctionContext pos) {
-        int x = pos.comp_371();
-        int y = pos.comp_372();
-        int z = pos.comp_373();
+    public double sample(DensityFunction.NoisePos pos) {
+        int x = pos.blockX();
+        int y = pos.blockY();
+        int z = pos.blockZ();
         if (z > -17550000) {
             return 0.0;
         }
@@ -69,15 +69,15 @@ public record FurtherlandsFunction() implements DensityFunction.SimpleFunction
         return floorDensity;
     }
 
-    public KeyDispatchDataCodec<? extends DensityFunction> method_41062() {
+    public CodecHolder<? extends DensityFunction> getCodecHolder() {
         return CODEC_HOLDER;
     }
 
-    public double comp_377() {
+    public double minValue() {
         return -10000.0;
     }
 
-    public double comp_378() {
+    public double maxValue() {
         return 10000.0;
     }
 }

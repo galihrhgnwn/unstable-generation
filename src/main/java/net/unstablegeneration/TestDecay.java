@@ -2,19 +2,19 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.world.level.block.Blocks
- *  net.minecraft.world.level.block.state.properties.BlockStateProperties
- *  net.minecraft.world.level.block.state.properties.Property
+ *  net.minecraft.block.Blocks
+ *  net.minecraft.state.property.Properties
+ *  net.minecraft.state.property.Property
  */
 package net.unstablegeneration;
 
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.block.Blocks;
+import net.minecraft.state.property.Properties;
+import net.minecraft.state.property.Property;
 
 public class TestDecay {
     public static void test() {
-        Object o = Blocks.field_10503.method_9564().method_11657((Property)BlockStateProperties.field_12514, (Comparable)Boolean.valueOf(true));
+        Object o = Blocks.OAK_LEAVES.getDefaultState().with((Property)Properties.PERSISTENT, (Comparable)Boolean.valueOf(true));
     }
 }
 
