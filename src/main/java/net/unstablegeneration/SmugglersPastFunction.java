@@ -3,38 +3,38 @@
  * 
  * Could not load the following classes:
  *  com.mojang.serialization.MapCodec
- *  net.minecraft.util.dynamic.CodecHolder
- *  net.minecraft.world.gen.densityfunction.DensityFunction
- *  net.minecraft.world.gen.densityfunction.DensityFunction$Base
- *  net.minecraft.world.gen.densityfunction.DensityFunction$NoisePos
+ *  net.minecraft.util.KeyDispatchDataCodec
+ *  net.minecraft.world.level.levelgen.DensityFunction
+ *  net.minecraft.world.level.levelgen.DensityFunction$FunctionContext
+ *  net.minecraft.world.level.levelgen.DensityFunction$SimpleFunction
  */
 package net.unstablegeneration;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.util.dynamic.CodecHolder;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.world.level.levelgen.DensityFunction;
 
-public record SmugglersPastFunction() implements DensityFunction.Base
+public record SmugglersPastFunction() implements DensityFunction.SimpleFunction
 {
-    public static final MapCodec<SmugglersPastFunction> AXIS_VALUE_CODEC = MapCodec.unit(new SmugglersPastFunction());
-    public static final CodecHolder<SmugglersPastFunction> CODEC_HOLDER = CodecHolder.of(AXIS_VALUE_CODEC);
+    public static final MapCodec<SmugglersPastFunction> AXIS_VALUE_CODEC = MapCodec.unit((Object)new SmugglersPastFunction());
+    public static final KeyDispatchDataCodec<SmugglersPastFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(AXIS_VALUE_CODEC);
 
-    public double sample(DensityFunction.NoisePos pos) {
-        int x = pos.blockX();
-        int y = pos.blockY();
-        int z = pos.blockZ();
+    public double method_40464(DensityFunction.FunctionContext pos) {
+        int x = pos.comp_371();
+        int y = pos.comp_372();
+        int z = pos.comp_373();
         return 0.0;
     }
 
-    public CodecHolder<? extends DensityFunction> getCodecHolder() {
+    public KeyDispatchDataCodec<? extends DensityFunction> method_41062() {
         return CODEC_HOLDER;
     }
 
-    public double minValue() {
+    public double comp_377() {
         return 0.0;
     }
 
-    public double maxValue() {
+    public double comp_378() {
         return 1000.0;
     }
 }

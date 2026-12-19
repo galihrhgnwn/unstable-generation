@@ -6,11 +6,11 @@
  *  com.mojang.datafixers.kinds.Applicative
  *  com.mojang.serialization.MapCodec
  *  com.mojang.serialization.codecs.RecordCodecBuilder
- *  net.minecraft.util.dynamic.CodecHolder
- *  net.minecraft.world.gen.densityfunction.DensityFunction
- *  net.minecraft.world.gen.densityfunction.DensityFunction$DensityFunctionVisitor
- *  net.minecraft.world.gen.densityfunction.DensityFunction$EachApplier
- *  net.minecraft.world.gen.densityfunction.DensityFunction$NoisePos
+ *  net.minecraft.util.KeyDispatchDataCodec
+ *  net.minecraft.world.level.levelgen.DensityFunction
+ *  net.minecraft.world.level.levelgen.DensityFunction$ContextProvider
+ *  net.minecraft.world.level.levelgen.DensityFunction$FunctionContext
+ *  net.minecraft.world.level.levelgen.DensityFunction$Visitor
  */
 package net.unstablegeneration;
 
@@ -18,23 +18,23 @@ import com.mojang.datafixers.kinds.App;
 import com.mojang.datafixers.kinds.Applicative;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.util.dynamic.CodecHolder;
-import net.minecraft.world.gen.densityfunction.DensityFunction;
+import net.minecraft.util.KeyDispatchDataCodec;
+import net.minecraft.world.level.levelgen.DensityFunction;
 
 public record SpokelandsSurfaceFunction(DensityFunction input) implements DensityFunction
 {
-    public static final MapCodec<SpokelandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(DensityFunction.FUNCTION_CODEC.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input)).apply(instance, SpokelandsSurfaceFunction::new));
-    public static final CodecHolder<SpokelandsSurfaceFunction> CODEC_HOLDER = CodecHolder.of(CODEC);
+    public static final MapCodec<SpokelandsSurfaceFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group((App)DensityFunction.field_37059.fieldOf("input").forGetter(SpokelandsSurfaceFunction::input)).apply((Applicative)instance, SpokelandsSurfaceFunction::new));
+    public static final KeyDispatchDataCodec<SpokelandsSurfaceFunction> CODEC_HOLDER = KeyDispatchDataCodec.method_42116(CODEC);
 
-    public double sample(DensityFunction.NoisePos pos) {
-        int x = pos.blockX();
-        int y = pos.blockY();
-        int z = pos.blockZ();
+    public double method_40464(DensityFunction.FunctionContext pos) {
+        int x = pos.comp_371();
+        int y = pos.comp_372();
+        int z = pos.comp_373();
         if (z >= 12552000 && z < 12555000) {
             return this.getFlowerfieldSurface(x, z);
         }
         if (z >= 12555000 && z < 12556000) {
-            return this.input.sample(pos);
+            return this.input.method_40464(pos);
         }
         if (z >= 12556000 && z < 12558000) {
             if (z >= 12557800) {
@@ -51,7 +51,7 @@ public record SpokelandsSurfaceFunction(DensityFunction input) implements Densit
             }
             return 62.0;
         }
-        return this.input.sample(pos);
+        return this.input.method_40464(pos);
     }
 
     public static double getFlowerfieldBaseHeight(int x, int z) {
@@ -158,23 +158,23 @@ public record SpokelandsSurfaceFunction(DensityFunction input) implements Densit
         return -2.0;
     }
 
-    public void fill(double[] densities, DensityFunction.EachApplier applier) {
-        applier.fill(densities, (DensityFunction)this);
+    public void method_40470(double[] densities, DensityFunction.ContextProvider applier) {
+        applier.method_40478(densities, (DensityFunction)this);
     }
 
-    public DensityFunction apply(DensityFunction.DensityFunctionVisitor visitor) {
-        return visitor.apply((DensityFunction)new SpokelandsSurfaceFunction(this.input.apply(visitor)));
+    public DensityFunction method_40469(DensityFunction.Visitor visitor) {
+        return visitor.apply((DensityFunction)new SpokelandsSurfaceFunction(this.input.method_40469(visitor)));
     }
 
-    public double minValue() {
+    public double comp_377() {
         return -2000.0;
     }
 
-    public double maxValue() {
-        return this.input.maxValue() + 2000.0;
+    public double comp_378() {
+        return this.input.comp_378() + 2000.0;
     }
 
-    public CodecHolder<? extends DensityFunction> getCodecHolder() {
+    public KeyDispatchDataCodec<? extends DensityFunction> method_41062() {
         return CODEC_HOLDER;
     }
 }

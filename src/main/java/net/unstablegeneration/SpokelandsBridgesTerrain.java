@@ -2,57 +2,57 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.block.BlockState
- *  net.minecraft.block.Blocks
- *  net.minecraft.block.PointedDripstoneBlock
- *  net.minecraft.block.enums.Thickness
+ *  net.minecraft.core.BlockPos
+ *  net.minecraft.core.BlockPos$MutableBlockPos
+ *  net.minecraft.core.Direction
+ *  net.minecraft.core.Vec3i
+ *  net.minecraft.resources.Identifier
  *  net.minecraft.server.MinecraftServer
- *  net.minecraft.state.property.Property
- *  net.minecraft.structure.StructurePlacementData
- *  net.minecraft.structure.StructureTemplate
- *  net.minecraft.structure.StructureTemplateManager
- *  net.minecraft.structure.processor.BlockIgnoreStructureProcessor
- *  net.minecraft.structure.processor.JigsawReplacementStructureProcessor
- *  net.minecraft.structure.processor.StructureProcessor
- *  net.minecraft.util.BlockMirror
- *  net.minecraft.util.BlockRotation
- *  net.minecraft.util.Identifier
- *  net.minecraft.util.math.BlockPos
- *  net.minecraft.util.math.BlockPos$Mutable
- *  net.minecraft.util.math.Direction
- *  net.minecraft.util.math.MathHelper
- *  net.minecraft.util.math.Vec3i
- *  net.minecraft.world.ServerWorldAccess
- *  net.minecraft.world.StructureWorldAccess
- *  net.minecraft.world.chunk.Chunk
+ *  net.minecraft.util.Mth
+ *  net.minecraft.world.level.ServerLevelAccessor
+ *  net.minecraft.world.level.WorldGenLevel
+ *  net.minecraft.world.level.block.Blocks
+ *  net.minecraft.world.level.block.Mirror
+ *  net.minecraft.world.level.block.PointedDripstoneBlock
+ *  net.minecraft.world.level.block.Rotation
+ *  net.minecraft.world.level.block.state.BlockState
+ *  net.minecraft.world.level.block.state.properties.DripstoneThickness
+ *  net.minecraft.world.level.block.state.properties.Property
+ *  net.minecraft.world.level.chunk.ChunkAccess
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+ *  net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager
  */
 package net.unstablegeneration;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.PointedDripstoneBlock;
-import net.minecraft.block.enums.Thickness;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.state.property.Property;
-import net.minecraft.structure.StructurePlacementData;
-import net.minecraft.structure.StructureTemplate;
-import net.minecraft.structure.StructureTemplateManager;
-import net.minecraft.structure.processor.BlockIgnoreStructureProcessor;
-import net.minecraft.structure.processor.JigsawReplacementStructureProcessor;
-import net.minecraft.structure.processor.StructureProcessor;
-import net.minecraft.util.BlockMirror;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.StructureWorldAccess;
-import net.minecraft.world.chunk.Chunk;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DripstoneThickness;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.unstablegeneration.UnstableGenerationMod;
 
 public final class SpokelandsBridgesTerrain {
@@ -98,14 +98,14 @@ public final class SpokelandsBridgesTerrain {
         double n10 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi + 1, zi, seed), xf - 1.0, zf);
         double n01 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi, zi + 1, seed), xf, zf - 1.0);
         double n11 = SpokelandsBridgesTerrain.grad2D(SpokelandsBridgesTerrain.hash(xi + 1, zi + 1, seed), xf - 1.0, zf - 1.0);
-        double x1 = MathHelper.lerp((double)u, (double)n00, (double)n10);
-        double x2 = MathHelper.lerp((double)u, (double)n01, (double)n11);
-        return MathHelper.lerp((double)v, (double)x1, (double)x2);
+        double x1 = Mth.method_16436((double)u, (double)n00, (double)n10);
+        double x2 = Mth.method_16436((double)u, (double)n01, (double)n11);
+        return Mth.method_16436((double)v, (double)x1, (double)x2);
     }
 
-    public static void generateHouses(StructureWorldAccess world, Chunk chunk) {
-        int chunkX = chunk.getPos().x;
-        int chunkZ = chunk.getPos().z;
+    public static void generateHouses(WorldGenLevel world, ChunkAccess chunk) {
+        int chunkX = chunk.method_12004().field_9181;
+        int chunkZ = chunk.method_12004().field_9180;
         int[][] slots = new int[][]{{2, 2}, {9, 2}, {2, 9}, {9, 9}};
         boolean[] hasHouse = new boolean[slots.length];
         MinecraftServer cachedServer = UnstableGenerationMod.CACHED_SERVER;
@@ -113,8 +113,8 @@ public final class SpokelandsBridgesTerrain {
             boolean placed;
             int localX = slots[i][0];
             int localZ = slots[i][1];
-            int startX = chunk.getPos().getStartX() + localX;
-            int startZ = chunk.getPos().getStartZ() + localZ;
+            int startX = chunk.method_12004().method_8326() + localX;
+            int startZ = chunk.method_12004().method_8328() + localZ;
             double cellSize = 80.0;
             VoronoiResult v = SpokelandsBridgesTerrain.getVoronoi(startX, startZ, cellSize, 999L);
             double pDx = (double)startX - v.cx;
@@ -125,8 +125,8 @@ public final class SpokelandsBridgesTerrain {
             String[] templates = new String[]{"village/plains/houses/plains_small_house_1", "village/plains/houses/plains_small_house_3", "village/plains/houses/plains_hut_1", "village/plains/houses/plains_hut_2", "village/plains/houses/plains_tool_smith_1", "village/plains/houses/plains_fletcher_house_1"};
             int templateIdx = Math.abs(slotHash) % templates.length;
             String templatePath = templates[templateIdx];
-            BlockRotation[] rotValues = BlockRotation.values();
-            BlockRotation rot = rotValues[Math.abs(slotHash >> 8) % rotValues.length];
+            Rotation[] rotValues = Rotation.values();
+            Rotation rot = rotValues[Math.abs(slotHash >> 8) % rotValues.length];
             int finalFloorY = floorY;
             int finalStartX = startX;
             int finalStartZ = startZ;
@@ -134,12 +134,12 @@ public final class SpokelandsBridgesTerrain {
             if (cachedServer == null || !(placed = SpokelandsBridgesTerrain.placeHouseTemplate(world, cachedServer, templatePath, rot, finalStartX, finalFloorY, finalStartZ))) continue;
             hasHouse[slotI] = true;
         }
-        BlockPos.Mutable mutablePos = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         for (int lx = 0; lx < 16; ++lx) {
             for (int lz = 0; lz < 16; ++lz) {
                 int dripHash;
-                int gx = chunk.getPos().getStartX() + lx;
-                int gz = chunk.getPos().getStartZ() + lz;
+                int gx = chunk.method_12004().method_8326() + lx;
+                int gz = chunk.method_12004().method_8328() + lz;
                 boolean occupied = false;
                 if (hasHouse[0] && lx >= 2 && lx <= 8 && lz >= 2 && lz <= 8) {
                     occupied = true;
@@ -160,7 +160,7 @@ public final class SpokelandsBridgesTerrain {
                 boolean canPlace = true;
                 try {
                     for (int dy = 0; dy < dripHeight; ++dy) {
-                        if (world.getBlockState(spawnPos.up(dy)).isAir()) continue;
+                        if (world.method_8320(spawnPos.method_10086(dy)).method_26215()) continue;
                         canPlace = false;
                         break;
                     }
@@ -174,24 +174,24 @@ public final class SpokelandsBridgesTerrain {
         }
     }
 
-    private static boolean placeHouseTemplate(StructureWorldAccess world, MinecraftServer server, String templatePath, BlockRotation rot, int startX, int floorY, int startZ) {
+    private static boolean placeHouseTemplate(WorldGenLevel world, MinecraftServer server, String templatePath, Rotation rot, int startX, int floorY, int startZ) {
         try {
-            StructureTemplateManager templateManager = server.getStructureTemplateManager();
-            Optional templateOpt = templateManager.getTemplate(Identifier.of((String)"minecraft", (String)templatePath));
+            StructureTemplateManager templateManager = server.method_27727();
+            Optional templateOpt = templateManager.method_15094(Identifier.method_60655((String)"minecraft", (String)templatePath));
             if (!templateOpt.isPresent()) {
                 return false;
             }
             StructureTemplate template = (StructureTemplate)templateOpt.get();
             BlockPos placementPos = new BlockPos(startX, floorY + 1, startZ);
-            StructurePlacementData placementData = new StructurePlacementData().setMirror(BlockMirror.NONE).setRotation(rot).setIgnoreEntities(true).setUpdateNeighbors(false);
-            placementData.addProcessor((StructureProcessor)BlockIgnoreStructureProcessor.IGNORE_STRUCTURE_BLOCKS);
-            placementData.addProcessor((StructureProcessor)JigsawReplacementStructureProcessor.INSTANCE);
-            template.place((ServerWorldAccess)world, placementPos, placementPos, placementData, world.getRandom(), 2);
-            Vec3i size = template.getSize();
-            int w = size.getX();
-            int hBox = size.getY();
-            int d = size.getZ();
-            BlockPos.Mutable mutablePos = new BlockPos.Mutable();
+            StructurePlaceSettings placementData = new StructurePlaceSettings().method_15125(Mirror.field_11302).method_15123(rot).method_15133(true).method_15131(false);
+            placementData.method_16184((StructureProcessor)BlockIgnoreProcessor.field_16718);
+            placementData.method_16184((StructureProcessor)JigsawReplacementProcessor.field_16871);
+            template.method_15172((ServerLevelAccessor)world, placementPos, placementPos, placementData, world.method_8409(), 2);
+            Vec3i size = template.method_15160();
+            int w = size.method_10263();
+            int hBox = size.method_10264();
+            int d = size.method_10260();
+            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
             for (int dx = -2; dx <= w + 2; ++dx) {
                 for (int dz2 = -2; dz2 <= d + 2; ++dz2) {
                     int targetX = startX + dx;
@@ -199,16 +199,16 @@ public final class SpokelandsBridgesTerrain {
                     int localGroundY = SpokelandsBridgesTerrain.getFloorY(targetX, targetZ);
                     if (dx >= 0 && dx < w && dz2 >= 0 && dz2 < d) {
                         for (int yOffset = floorY; yOffset > localGroundY; --yOffset) {
-                            mutablePos.set(targetX, yOffset, targetZ);
-                            world.setBlockState((BlockPos)mutablePos, Blocks.COBBLESTONE.getDefaultState(), 2);
+                            mutablePos.method_10103(targetX, yOffset, targetZ);
+                            world.method_8652((BlockPos)mutablePos, Blocks.field_10445.method_9564(), 2);
                         }
                     }
                     for (int dy = -2; dy <= hBox + 2; ++dy) {
                         int targetY = floorY + 1 + dy;
-                        mutablePos.set(targetX, targetY, targetZ);
-                        BlockState state = world.getBlockState((BlockPos)mutablePos);
-                        if (state == null || !state.isOf(Blocks.JIGSAW) && !state.isOf(Blocks.STRUCTURE_BLOCK)) continue;
-                        world.setBlockState((BlockPos)mutablePos, Blocks.AIR.getDefaultState(), 2);
+                        mutablePos.method_10103(targetX, targetY, targetZ);
+                        BlockState state = world.method_8320((BlockPos)mutablePos);
+                        if (state == null || !state.method_27852(Blocks.field_16540) && !state.method_27852(Blocks.field_10465)) continue;
+                        world.method_8652((BlockPos)mutablePos, Blocks.field_10124.method_9564(), 2);
                     }
                 }
             }
@@ -219,13 +219,13 @@ public final class SpokelandsBridgesTerrain {
         }
     }
 
-    private static void placeStalagmite(StructureWorldAccess world, BlockPos pos, int height) {
+    private static void placeStalagmite(WorldGenLevel world, BlockPos pos, int height) {
         for (int i = 0; i < height; ++i) {
-            BlockPos currentPos = pos.up(i);
-            BlockState state = (BlockState)Blocks.POINTED_DRIPSTONE.getDefaultState().with((Property)PointedDripstoneBlock.VERTICAL_DIRECTION, (Comparable)Direction.UP);
-            Thickness thickness = i == height - 1 ? Thickness.TIP : (i == height - 2 ? Thickness.FRUSTUM : (i == 0 ? Thickness.BASE : Thickness.MIDDLE));
-            state = (BlockState)state.with((Property)PointedDripstoneBlock.THICKNESS, (Comparable)thickness);
-            world.setBlockState(currentPos, state, 0);
+            BlockPos currentPos = pos.method_10086(i);
+            BlockState state = (BlockState)Blocks.field_28048.method_9564().method_11657((Property)PointedDripstoneBlock.field_28050, (Comparable)Direction.field_11036);
+            DripstoneThickness thickness = i == height - 1 ? DripstoneThickness.field_28065 : (i == height - 2 ? DripstoneThickness.field_28066 : (i == 0 ? DripstoneThickness.field_28068 : DripstoneThickness.field_28067));
+            state = (BlockState)state.method_11657((Property)PointedDripstoneBlock.field_28051, (Comparable)thickness);
+            world.method_8652(currentPos, state, 0);
         }
     }
 
@@ -486,14 +486,14 @@ public final class SpokelandsBridgesTerrain {
         });
     }
 
-    public static void generateBlock(Chunk chunk, BlockPos.Mutable pos, int gx, int y, int gz, int botY, int topY, ColumnState state) {
+    public static void generateBlock(ChunkAccess chunk, BlockPos.MutableBlockPos pos, int gx, int y, int gz, int botY, int topY, ColumnState state) {
         int floorY = state.floorY;
         if (y < floorY) {
-            chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
+            chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
             return;
         }
         if (y == floorY) {
-            chunk.setBlockState((BlockPos)pos, Blocks.STONE.getDefaultState(), 0);
+            chunk.method_12010((BlockPos)pos, Blocks.field_10340.method_9564(), 0);
             return;
         }
         int index = y + 64;
@@ -509,19 +509,19 @@ public final class SpokelandsBridgesTerrain {
                 inPillarAbove = state.inPillarCache[index + 1];
             }
             if (!inPillarAbove) {
-                chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
+                chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
             } else {
                 int mossDrip = state.mossDrip;
                 int strippedDrip = state.strippedDrip;
                 double distFromTop = topHeight - (double)y;
                 if (distFromTop < (double)mossDrip) {
-                    chunk.setBlockState((BlockPos)pos, Blocks.MOSS_BLOCK.getDefaultState(), 0);
+                    chunk.method_12010((BlockPos)pos, Blocks.field_28681.method_9564(), 0);
                 } else if (distFromTop < (double)strippedDrip) {
-                    chunk.setBlockState((BlockPos)pos, Blocks.STRIPPED_JUNGLE_WOOD.getDefaultState(), 0);
+                    chunk.method_12010((BlockPos)pos, Blocks.field_10084.method_9564(), 0);
                 } else if (Math.abs(SpokelandsBridgesTerrain.hash(gx, gz, 555L + (long)(y >> 2))) % 100 < 15) {
-                    chunk.setBlockState((BlockPos)pos, Blocks.STRIPPED_JUNGLE_WOOD.getDefaultState(), 0);
+                    chunk.method_12010((BlockPos)pos, Blocks.field_10084.method_9564(), 0);
                 } else {
-                    chunk.setBlockState((BlockPos)pos, Blocks.JUNGLE_PLANKS.getDefaultState(), 0);
+                    chunk.method_12010((BlockPos)pos, Blocks.field_10334.method_9564(), 0);
                 }
             }
             return;
@@ -529,13 +529,13 @@ public final class SpokelandsBridgesTerrain {
         BridgeResult bridge = state.bridge;
         if (bridge.onBridge && y >= bridge.bridgeYTop - 1 && y <= bridge.bridgeYTop) {
             if (y == bridge.bridgeYTop) {
-                chunk.setBlockState((BlockPos)pos, Blocks.SPRUCE_PLANKS.getDefaultState(), 0);
+                chunk.method_12010((BlockPos)pos, Blocks.field_9975.method_9564(), 0);
             } else if (y == bridge.bridgeYTop - 1 && bridge.distToEdge <= 2.5) {
-                chunk.setBlockState((BlockPos)pos, Blocks.SPRUCE_PLANKS.getDefaultState(), 0);
+                chunk.method_12010((BlockPos)pos, Blocks.field_9975.method_9564(), 0);
             }
             return;
         }
-        chunk.setBlockState((BlockPos)pos, Blocks.AIR.getDefaultState(), 0);
+        chunk.method_12010((BlockPos)pos, Blocks.field_10124.method_9564(), 0);
     }
 
     public static class VoronoiResult {

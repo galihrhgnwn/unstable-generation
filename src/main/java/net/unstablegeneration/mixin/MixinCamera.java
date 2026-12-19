@@ -2,9 +2,9 @@
  * Decompiled with CFR 0.152.
  * 
  * Could not load the following classes:
- *  net.minecraft.block.enums.CameraSubmersionType
- *  net.minecraft.client.render.Camera
- *  net.minecraft.entity.Entity
+ *  net.minecraft.client.Camera
+ *  net.minecraft.world.entity.Entity
+ *  net.minecraft.world.level.material.FogType
  *  org.spongepowered.asm.mixin.Mixin
  *  org.spongepowered.asm.mixin.injection.At
  *  org.spongepowered.asm.mixin.injection.Inject
@@ -12,9 +12,9 @@
  */
 package net.unstablegeneration.mixin;
 
-import net.minecraft.block.enums.CameraSubmersionType;
-import net.minecraft.client.render.Camera;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.Camera;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.FogType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={Camera.class})
 public class MixinCamera {
-    @Inject(method={"getSubmersionType"}, at={@At(value="HEAD")}, cancellable=true)
-    private void unstableGen$overrideSubmersion(CallbackInfoReturnable<CameraSubmersionType> cir) {
+    @Inject(method={"method_19334"}, at={@At(value="HEAD")}, cancellable=true)
+    private void unstableGen$overrideSubmersion(CallbackInfoReturnable<FogType> cir) {
         double z;
         Camera camera = (Camera)(Object)this;
-        Entity entity = camera.getFocusedEntity();
-        if (entity != null && (z = entity.getZ()) >= -200000.0 && z <= -100000.0) {
-            cir.setReturnValue(CameraSubmersionType.NONE);
+        Entity entity = camera.method_19331();
+        if (entity != null && (z = entity.method_23321()) >= -200000.0 && z <= -100000.0) {
+            cir.setReturnValue(FogType.field_27888);
         }
     }
 }
