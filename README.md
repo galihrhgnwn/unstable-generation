@@ -16,7 +16,7 @@ A port of **Unstable Generation** by Tsunddere, a fancy world-generation mod tha
 
 Need the next Minecraft version? Just add a row to the CI matrix in `.github/workflows/build.yml` and build with the matching Fabric API version.
 
-> ✅ Releases are published for 1.21.11, 26.1, 26.2, 26.3, and 26.4.
+> Releases are published for 1.21.11, 26.1, 26.2, 26.3, and 26.4.
 
 ## Installation
 
@@ -25,7 +25,7 @@ Need the next Minecraft version? Just add a row to the CI matrix in `.github/wor
 3. Requires [Fabric API](https://modrinth.com/mod/fabric-api) and Java 21+.
 4. Start the game. Worlds generate with the Unstable terrain progression.
 
-> ⚠️ If Farlands or custom terrain fail to generate, remove other world-generation mods to avoid layout conflicts.
+> If Farlands or custom terrain fail to generate, remove other world-generation mods to avoid layout conflicts.
 
 ## Features & Biomes
 
@@ -102,8 +102,8 @@ The GitHub Actions workflow builds every supported version on every push; the re
 
 ## Credits
 
-- **Tsunddere** — original author of Unstable Generation ([Modrinth](https://modrinth.com/mod/unstable-generation)). The port is published with the author's permission.
+- **Tsunddere** — original author of Unstable Generation ([Modrinth](https://modrinth.com/mod/unstable-generation)).
 - **[galihrhgnwn](https://github.com/galihrhgnwn)** — porting, multi-version build, and this repository.
-- All screenshots belong to the original author and are used with permission.
+- All screenshots belong to the original author.
 
 This is a fan project, unaffiliated with Unstable Events, the Unstable SMP, or Mojang.
