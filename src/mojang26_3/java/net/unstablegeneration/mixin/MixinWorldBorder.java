@@ -20,17 +20,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(value={WorldBorder.class})
 public class MixinWorldBorder {
-    @Inject(method={"getDistanceToBorder"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method="getDistanceToBorder(DD)D", at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderDistance(double x, double z, CallbackInfoReturnable<Double> cir) {
         cir.setReturnValue(2.9999999E7);
     }
 
-    @Inject(method={"getDistanceToBorder"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method="getDistanceToBorder(Lnet/minecraft/world/entity/Entity;)D", at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderDistanceEntity(Entity entity, CallbackInfoReturnable<Double> cir) {
         cir.setReturnValue(2.9999999E7);
     }
 
-    @Inject(method={"isWithinBounds"}, at={@At(value="HEAD")}, cancellable=true)
+    @Inject(method="isWithinBounds(DD)Z", at={@At(value="HEAD")}, cancellable=true)
     private void disableBorderContains(double x, double z, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(true);
     }
