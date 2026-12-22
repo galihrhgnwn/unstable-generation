@@ -1,0 +1,999 @@
+{
+  "aquifers": {
+    "barrier": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_barrier",
+      "xz_scale": 1.0,
+      "y_scale": 0.5
+    },
+    "exclusion": {
+      "type": "minecraft:min",
+      "left": {
+        "type": "minecraft:sub",
+        "left": -0.225,
+        "right": "minecraft:overworld/erosion"
+      },
+      "right": {
+        "type": "minecraft:max",
+        "left": {
+          "type": "minecraft:sub",
+          "left": "minecraft:overworld/depth",
+          "right": 0.9
+        },
+        "right": 0.0
+      }
+    },
+    "fluid_level_floodedness": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "xz_scale": 1.0,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "xz_scale": 1.0,
+      "y_scale": 0.7142857142857143
+    },
+    "lava": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_lava",
+      "xz_scale": 1.0,
+      "y_scale": 1.0
+    },
+    "surface_level": {
+      "type": "unstablegeneration:cherry_farlands_surface_function",
+      "input": {
+        "type": "unstablegeneration:cherry_farlands_surface_function",
+        "input": {
+          "type": "unstablegeneration:amplified_switch",
+          "normal": {
+            "type": "unstablegeneration:great_sea_surface_switch",
+            "normal": {
+              "type": "minecraft:find_top_surface",
+              "cell_height": 8,
+              "density": {
+                "type": "minecraft:add",
+                "left": -0.390625,
+                "right": {
+                  "type": "minecraft:add",
+                  "left": 0.1171875,
+                  "right": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:gradient",
+                      "axis": "y",
+                      "from_coordinate": -64,
+                      "to_coordinate": -40,
+                      "from_value": 0.0,
+                      "to_value": 1.0
+                    },
+                    "right": {
+                      "type": "minecraft:add",
+                      "left": -0.1171875,
+                      "right": {
+                        "type": "minecraft:add",
+                        "left": -0.078125,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:gradient",
+                            "axis": "y",
+                            "from_coordinate": 240,
+                            "to_coordinate": 256,
+                            "from_value": 1.0,
+                            "to_value": 0.0
+                          },
+                          "right": {
+                            "type": "minecraft:add",
+                            "left": 0.078125,
+                            "right": {
+                              "type": "minecraft:clamp",
+                              "input": {
+                                "type": "minecraft:add",
+                                "left": -0.703125,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": 4.0,
+                                  "right": {
+                                    "type": "minecraft:quarter_negative",
+                                    "input": {
+                                      "type": "minecraft:mul",
+                                      "left": {
+                                        "type": "minecraft:add",
+                                        "left": {
+                                          "type": "minecraft:gradient",
+                                          "axis": "y",
+                                          "from_coordinate": -64,
+                                          "to_coordinate": 320,
+                                          "from_value": 1.5,
+                                          "to_value": -1.5
+                                        },
+                                        "right": {
+                                          "type": "minecraft:cache",
+                                          "input": "minecraft:overworld/offset"
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "minecraft:cache",
+                                        "input": "minecraft:overworld/factor"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "max": 64.0,
+                              "min": -64.0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lower_bound": -64,
+              "upper_bound": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:add",
+                  "argument1": 128.0,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -128.0,
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": {
+                        "type": "minecraft:mul",
+                        "argument1": 0.2734375,
+                        "argument2": {
+                          "type": "minecraft:invert",
+                          "argument": {
+                            "type": "minecraft:cache_2d",
+                            "argument": "minecraft:overworld/factor"
+                          }
+                        }
+                      },
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": -1.0,
+                        "argument2": {
+                          "type": "minecraft:cache_2d",
+                          "argument": "minecraft:overworld/offset"
+                        }
+                      }
+                    }
+                  }
+                },
+                "max": 320.0,
+                "min": -40.0
+              }
+            }
+          },
+          "amplified": {
+            "type": "minecraft:find_top_surface",
+            "cell_height": 8,
+            "density": {
+              "type": "minecraft:add",
+              "left": -0.390625,
+              "right": {
+                "type": "minecraft:add",
+                "left": 0.4,
+                "right": {
+                  "type": "minecraft:mul",
+                  "left": {
+                    "type": "minecraft:gradient",
+                    "axis": "y",
+                    "from_coordinate": -64,
+                    "to_coordinate": -40,
+                    "from_value": 0.0,
+                    "to_value": 1.0
+                  },
+                  "right": {
+                    "type": "minecraft:add",
+                    "left": -0.4,
+                    "right": {
+                      "type": "minecraft:add",
+                      "left": -0.078125,
+                      "right": {
+                        "type": "minecraft:mul",
+                        "left": {
+                          "type": "minecraft:gradient",
+                          "axis": "y",
+                          "from_coordinate": 304,
+                          "to_coordinate": 320,
+                          "from_value": 1.0,
+                          "to_value": 0.0
+                        },
+                        "right": {
+                          "type": "minecraft:add",
+                          "left": 0.078125,
+                          "right": {
+                            "type": "minecraft:clamp",
+                            "input": {
+                              "type": "minecraft:add",
+                              "left": -0.703125,
+                              "right": {
+                                "type": "minecraft:mul",
+                                "left": 4.0,
+                                "right": {
+                                  "type": "minecraft:quarter_negative",
+                                  "input": {
+                                    "type": "minecraft:mul",
+                                    "left": {
+                                      "type": "minecraft:add",
+                                      "left": {
+                                        "type": "minecraft:gradient",
+                                        "axis": "y",
+                                        "from_coordinate": -64,
+                                        "to_coordinate": 320,
+                                        "from_value": 1.5,
+                                        "to_value": -1.5
+                                      },
+                                      "right": {
+                                        "type": "minecraft:cache",
+                                        "input": "minecraft:overworld_amplified/offset"
+                                      }
+                                    },
+                                    "right": {
+                                      "type": "minecraft:cache",
+                                      "input": "minecraft:overworld_amplified/factor"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "max": 64.0,
+                            "min": -64.0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "lower_bound": -64,
+            "upper_bound": {
+              "type": "minecraft:clamp",
+              "input": {
+                "type": "minecraft:add",
+                "argument1": 128.0,
+                "argument2": {
+                  "type": "minecraft:mul",
+                  "argument1": -128.0,
+                  "argument2": {
+                    "type": "minecraft:add",
+                    "argument1": {
+                      "type": "minecraft:mul",
+                      "argument1": 0.2734375,
+                      "argument2": {
+                        "type": "minecraft:invert",
+                        "argument": {
+                          "type": "minecraft:cache_2d",
+                          "argument": "minecraft:overworld_amplified/factor"
+                        }
+                      }
+                    },
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": -1.0,
+                      "argument2": {
+                        "type": "minecraft:cache_2d",
+                        "argument": "minecraft:overworld_amplified/offset"
+                      }
+                    }
+                  }
+                }
+              },
+              "max": 320.0,
+              "min": -40.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "debug_functions": [
+    {
+      "function": "minecraft:overworld/final_density",
+      "label": "N"
+    },
+    {
+      "function": "minecraft:overworld/temperature",
+      "label": "T"
+    },
+    {
+      "function": "minecraft:overworld/vegetation",
+      "label": "V"
+    },
+    {
+      "function": "minecraft:overworld/continents",
+      "label": "C"
+    },
+    {
+      "function": "minecraft:overworld/erosion",
+      "label": "E"
+    },
+    {
+      "function": "minecraft:overworld/depth",
+      "label": "D"
+    },
+    {
+      "function": "minecraft:overworld/ridges",
+      "label": "W"
+    },
+    {
+      "function": {
+        "type": "minecraft:mul",
+        "left": {
+          "type": "minecraft:add",
+          "left": {
+            "type": "minecraft:abs",
+            "input": {
+              "type": "minecraft:add",
+              "left": {
+                "type": "minecraft:abs",
+                "input": "minecraft:overworld/ridges"
+              },
+              "right": -0.6666667
+            }
+          },
+          "right": -0.33333334
+        },
+        "right": -3.0
+      },
+      "label": "PV"
+    },
+    {
+      "function": "minecraft:overworld/preliminary_surface_level",
+      "label": "PS"
+    }
+  ],
+  "default_block": "minecraft:stone",
+  "default_fluid": "minecraft:water",
+  "disable_mob_generation": false,
+  "legacy_random_source": false,
+  "material_rule": "unstablegeneration:overworld",
+  "noise": {
+    "height": 384,
+    "min_y": -64
+  },
+  "noise_router": {
+    "chunk_surface_level": {
+      "type": "minecraft:interpolated",
+      "cell_size_xz": 16,
+      "cell_size_y": 1,
+      "input": {
+        "type": "unstablegeneration:cherry_farlands_surface_function",
+        "input": {
+          "type": "unstablegeneration:cherry_farlands_surface_function",
+          "input": {
+            "type": "unstablegeneration:amplified_switch",
+            "normal": {
+              "type": "unstablegeneration:great_sea_surface_switch",
+              "normal": {
+                "type": "minecraft:find_top_surface",
+                "cell_height": 8,
+                "density": {
+                  "type": "minecraft:add",
+                  "left": -0.390625,
+                  "right": {
+                    "type": "minecraft:add",
+                    "left": 0.1171875,
+                    "right": {
+                      "type": "minecraft:mul",
+                      "left": {
+                        "type": "minecraft:gradient",
+                        "axis": "y",
+                        "from_coordinate": -64,
+                        "to_coordinate": -40,
+                        "from_value": 0.0,
+                        "to_value": 1.0
+                      },
+                      "right": {
+                        "type": "minecraft:add",
+                        "left": -0.1171875,
+                        "right": {
+                          "type": "minecraft:add",
+                          "left": -0.078125,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:gradient",
+                              "axis": "y",
+                              "from_coordinate": 240,
+                              "to_coordinate": 256,
+                              "from_value": 1.0,
+                              "to_value": 0.0
+                            },
+                            "right": {
+                              "type": "minecraft:add",
+                              "left": 0.078125,
+                              "right": {
+                                "type": "minecraft:clamp",
+                                "input": {
+                                  "type": "minecraft:add",
+                                  "left": -0.703125,
+                                  "right": {
+                                    "type": "minecraft:mul",
+                                    "left": 4.0,
+                                    "right": {
+                                      "type": "minecraft:quarter_negative",
+                                      "input": {
+                                        "type": "minecraft:mul",
+                                        "left": {
+                                          "type": "minecraft:add",
+                                          "left": {
+                                            "type": "minecraft:gradient",
+                                            "axis": "y",
+                                            "from_coordinate": -64,
+                                            "to_coordinate": 320,
+                                            "from_value": 1.5,
+                                            "to_value": -1.5
+                                          },
+                                          "right": {
+                                            "type": "minecraft:cache",
+                                            "input": "minecraft:overworld/offset"
+                                          }
+                                        },
+                                        "right": {
+                                          "type": "minecraft:cache",
+                                          "input": "minecraft:overworld/factor"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "max": 64.0,
+                                "min": -64.0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "lower_bound": -64,
+                "upper_bound": {
+                  "type": "minecraft:clamp",
+                  "input": {
+                    "type": "minecraft:add",
+                    "argument1": 128.0,
+                    "argument2": {
+                      "type": "minecraft:mul",
+                      "argument1": -128.0,
+                      "argument2": {
+                        "type": "minecraft:add",
+                        "argument1": {
+                          "type": "minecraft:mul",
+                          "argument1": 0.2734375,
+                          "argument2": {
+                            "type": "minecraft:invert",
+                            "argument": {
+                              "type": "minecraft:cache_2d",
+                              "argument": "minecraft:overworld/factor"
+                            }
+                          }
+                        },
+                        "argument2": {
+                          "type": "minecraft:mul",
+                          "argument1": -1.0,
+                          "argument2": {
+                            "type": "minecraft:cache_2d",
+                            "argument": "minecraft:overworld/offset"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "max": 320.0,
+                  "min": -40.0
+                }
+              }
+            },
+            "amplified": {
+              "type": "minecraft:find_top_surface",
+              "cell_height": 8,
+              "density": {
+                "type": "minecraft:add",
+                "left": -0.390625,
+                "right": {
+                  "type": "minecraft:add",
+                  "left": 0.4,
+                  "right": {
+                    "type": "minecraft:mul",
+                    "left": {
+                      "type": "minecraft:gradient",
+                      "axis": "y",
+                      "from_coordinate": -64,
+                      "to_coordinate": -40,
+                      "from_value": 0.0,
+                      "to_value": 1.0
+                    },
+                    "right": {
+                      "type": "minecraft:add",
+                      "left": -0.4,
+                      "right": {
+                        "type": "minecraft:add",
+                        "left": -0.078125,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:gradient",
+                            "axis": "y",
+                            "from_coordinate": 304,
+                            "to_coordinate": 320,
+                            "from_value": 1.0,
+                            "to_value": 0.0
+                          },
+                          "right": {
+                            "type": "minecraft:add",
+                            "left": 0.078125,
+                            "right": {
+                              "type": "minecraft:clamp",
+                              "input": {
+                                "type": "minecraft:add",
+                                "left": -0.703125,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": 4.0,
+                                  "right": {
+                                    "type": "minecraft:quarter_negative",
+                                    "input": {
+                                      "type": "minecraft:mul",
+                                      "left": {
+                                        "type": "minecraft:add",
+                                        "left": {
+                                          "type": "minecraft:gradient",
+                                          "axis": "y",
+                                          "from_coordinate": -64,
+                                          "to_coordinate": 320,
+                                          "from_value": 1.5,
+                                          "to_value": -1.5
+                                        },
+                                        "right": {
+                                          "type": "minecraft:cache",
+                                          "input": "minecraft:overworld_amplified/offset"
+                                        }
+                                      },
+                                      "right": {
+                                        "type": "minecraft:cache",
+                                        "input": "minecraft:overworld_amplified/factor"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "max": 64.0,
+                              "min": -64.0
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lower_bound": -64,
+              "upper_bound": {
+                "type": "minecraft:clamp",
+                "input": {
+                  "type": "minecraft:add",
+                  "argument1": 128.0,
+                  "argument2": {
+                    "type": "minecraft:mul",
+                    "argument1": -128.0,
+                    "argument2": {
+                      "type": "minecraft:add",
+                      "argument1": {
+                        "type": "minecraft:mul",
+                        "argument1": 0.2734375,
+                        "argument2": {
+                          "type": "minecraft:invert",
+                          "argument": {
+                            "type": "minecraft:cache_2d",
+                            "argument": "minecraft:overworld_amplified/factor"
+                          }
+                        }
+                      },
+                      "argument2": {
+                        "type": "minecraft:mul",
+                        "argument1": -1.0,
+                        "argument2": {
+                          "type": "minecraft:cache_2d",
+                          "argument": "minecraft:overworld_amplified/offset"
+                        }
+                      }
+                    }
+                  }
+                },
+                "max": 320.0,
+                "min": -40.0
+              }
+            }
+          }
+        }
+      }
+    },
+    "continents": "minecraft:overworld/continents",
+    "depth": {
+      "type": "unstablegeneration:amplified_switch",
+      "normal": "minecraft:overworld/depth",
+      "amplified": "minecraft:overworld_amplified/depth"
+    },
+    "erosion": "minecraft:overworld/erosion",
+    "final_density": {
+      "type": "unstablegeneration:cherry_farlands_function",
+      "input": {
+        "type": "unstablegeneration:spokelands_function",
+        "input": {
+          "type": "unstablegeneration:cherry_farlands_function",
+          "input": {
+            "type": "unstablegeneration:amplified_switch",
+            "normal": {
+              "type": "unstablegeneration:great_sea_switch",
+              "normal": {
+                "type": "minecraft:min",
+                "left": {
+                  "type": "minecraft:squeeze",
+                  "input": {
+                    "type": "minecraft:mul",
+                    "left": 0.64,
+                    "right": {
+                      "type": "minecraft:interpolated",
+                      "input": {
+                        "type": "minecraft:blend_density",
+                        "input": {
+                          "type": "minecraft:add",
+                          "left": 0.1171875,
+                          "right": {
+                            "type": "minecraft:mul",
+                            "left": {
+                              "type": "minecraft:gradient",
+                              "axis": "y",
+                              "from_coordinate": -64,
+                              "to_coordinate": -40,
+                              "from_value": 0.0,
+                              "to_value": 1.0
+                            },
+                            "right": {
+                              "type": "minecraft:add",
+                              "left": -0.1171875,
+                              "right": {
+                                "type": "minecraft:add",
+                                "left": -0.078125,
+                                "right": {
+                                  "type": "minecraft:mul",
+                                  "left": {
+                                    "type": "minecraft:gradient",
+                                    "axis": "y",
+                                    "from_coordinate": 240,
+                                    "to_coordinate": 256,
+                                    "from_value": 1.0,
+                                    "to_value": 0.0
+                                  },
+                                  "right": {
+                                    "type": "minecraft:add",
+                                    "left": 0.078125,
+                                    "right": {
+                                      "type": "minecraft:range_choice",
+                                      "input": "minecraft:overworld/sloped_cheese",
+                                      "max_exclusive": 1.5625,
+                                      "min_inclusive": -1000000.0,
+                                      "when_in_range": {
+                                        "type": "minecraft:min",
+                                        "left": "minecraft:overworld/sloped_cheese",
+                                        "right": {
+                                          "type": "minecraft:mul",
+                                          "left": 5.0,
+                                          "right": "minecraft:overworld/caves/entrances"
+                                        }
+                                      },
+                                      "when_out_of_range": {
+                                        "type": "minecraft:range_choice",
+                                        "input": {
+                                          "type": "unstablegeneration:radius_check",
+                                          "radius": 12550821
+                                        },
+                                        "min_inclusive": 1,
+                                        "max_exclusive": 2,
+                                        "when_in_range": "minecraft:overworld/base_3d_noise",
+                                        "when_out_of_range": {
+                                          "type": "minecraft:max",
+                                          "left": {
+                                            "type": "minecraft:min",
+                                            "left": {
+                                              "type": "minecraft:min",
+                                              "left": {
+                                                "type": "minecraft:add",
+                                                "left": {
+                                                  "type": "minecraft:mul",
+                                                  "left": 4.0,
+                                                  "right": {
+                                                    "type": "minecraft:square",
+                                                    "input": {
+                                                      "type": "minecraft:noise",
+                                                      "noise": "minecraft:cave_layer",
+                                                      "xz_scale": 1.0,
+                                                      "y_scale": 8.0
+                                                    }
+                                                  }
+                                                },
+                                                "right": {
+                                                  "type": "minecraft:add",
+                                                  "left": {
+                                                    "type": "minecraft:clamp",
+                                                    "input": {
+                                                      "type": "minecraft:add",
+                                                      "left": 0.27,
+                                                      "right": {
+                                                        "type": "minecraft:noise",
+                                                        "noise": "minecraft:cave_cheese",
+                                                        "xz_scale": 1.0,
+                                                        "y_scale": 0.6666666666666666
+                                                      }
+                                                    },
+                                                    "max": 1.0,
+                                                    "min": -1.0
+                                                  },
+                                                  "right": {
+                                                    "type": "minecraft:clamp",
+                                                    "input": {
+                                                      "type": "minecraft:add",
+                                                      "left": 1.5,
+                                                      "right": {
+                                                        "type": "minecraft:mul",
+                                                        "left": -0.64,
+                                                        "right": "minecraft:overworld/sloped_cheese"
+                                                      }
+                                                    },
+                                                    "max": 0.5,
+                                                    "min": 0.0
+                                                  }
+                                                }
+                                              },
+                                              "right": "minecraft:overworld/caves/entrances"
+                                            },
+                                            "right": {
+                                              "type": "minecraft:add",
+                                              "left": "minecraft:overworld/caves/spaghetti_2d",
+                                              "right": "minecraft:overworld/caves/spaghetti_roughness_function"
+                                            }
+                                          },
+                                          "right": {
+                                            "type": "minecraft:range_choice",
+                                            "input": "minecraft:overworld/caves/pillars",
+                                            "max_exclusive": 0.03,
+                                            "min_inclusive": -1000000.0,
+                                            "when_in_range": -1000000.0,
+                                            "when_out_of_range": "minecraft:overworld/caves/pillars"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "cell_size_xz": 4,
+                      "cell_size_y": 8
+                    }
+                  }
+                },
+                "right": "minecraft:overworld/caves/noodle"
+              }
+            },
+            "amplified": {
+              "type": "minecraft:min",
+              "left": {
+                "type": "minecraft:squeeze",
+                "input": {
+                  "type": "minecraft:mul",
+                  "left": 0.64,
+                  "right": {
+                    "type": "minecraft:interpolated",
+                    "input": {
+                      "type": "minecraft:blend_density",
+                      "input": {
+                        "type": "minecraft:add",
+                        "left": 0.4,
+                        "right": {
+                          "type": "minecraft:mul",
+                          "left": {
+                            "type": "minecraft:gradient",
+                            "axis": "y",
+                            "from_coordinate": -64,
+                            "to_coordinate": -40,
+                            "from_value": 0.0,
+                            "to_value": 1.0
+                          },
+                          "right": {
+                            "type": "minecraft:add",
+                            "left": -0.4,
+                            "right": {
+                              "type": "minecraft:add",
+                              "left": -0.078125,
+                              "right": {
+                                "type": "minecraft:mul",
+                                "left": {
+                                  "type": "minecraft:gradient",
+                                  "axis": "y",
+                                  "from_coordinate": 304,
+                                  "to_coordinate": 320,
+                                  "from_value": 1.0,
+                                  "to_value": 0.0
+                                },
+                                "right": {
+                                  "type": "minecraft:add",
+                                  "left": 0.078125,
+                                  "right": {
+                                    "type": "minecraft:range_choice",
+                                    "input": "minecraft:overworld_amplified/sloped_cheese",
+                                    "max_exclusive": 1.5625,
+                                    "min_inclusive": -1000000.0,
+                                    "when_in_range": {
+                                      "type": "minecraft:min",
+                                      "left": "minecraft:overworld_amplified/sloped_cheese",
+                                      "right": {
+                                        "type": "minecraft:mul",
+                                        "left": 5.0,
+                                        "right": "minecraft:overworld/caves/entrances"
+                                      }
+                                    },
+                                    "when_out_of_range": {
+                                      "type": "minecraft:range_choice",
+                                      "input": {
+                                        "type": "unstablegeneration:radius_check",
+                                        "radius": 12550821
+                                      },
+                                      "min_inclusive": 1,
+                                      "max_exclusive": 2,
+                                      "when_in_range": "minecraft:overworld/base_3d_noise",
+                                      "when_out_of_range": {
+                                        "type": "minecraft:max",
+                                        "left": {
+                                          "type": "minecraft:min",
+                                          "left": {
+                                            "type": "minecraft:min",
+                                            "left": {
+                                              "type": "minecraft:add",
+                                              "left": {
+                                                "type": "minecraft:mul",
+                                                "left": 4.0,
+                                                "right": {
+                                                  "type": "minecraft:square",
+                                                  "input": {
+                                                    "type": "minecraft:noise",
+                                                    "noise": "minecraft:cave_layer",
+                                                    "xz_scale": 1.0,
+                                                    "y_scale": 8.0
+                                                  }
+                                                }
+                                              },
+                                              "right": {
+                                                "type": "minecraft:add",
+                                                "left": {
+                                                  "type": "minecraft:clamp",
+                                                  "input": {
+                                                    "type": "minecraft:add",
+                                                    "left": 0.27,
+                                                    "right": {
+                                                      "type": "minecraft:noise",
+                                                      "noise": "minecraft:cave_cheese",
+                                                      "xz_scale": 1.0,
+                                                      "y_scale": 0.6666666666666666
+                                                    }
+                                                  },
+                                                  "max": 1.0,
+                                                  "min": -1.0
+                                                },
+                                                "right": {
+                                                  "type": "minecraft:clamp",
+                                                  "input": {
+                                                    "type": "minecraft:add",
+                                                    "left": 1.5,
+                                                    "right": {
+                                                      "type": "minecraft:mul",
+                                                      "left": -0.64,
+                                                      "right": "minecraft:overworld_amplified/sloped_cheese"
+                                                    }
+                                                  },
+                                                  "max": 0.5,
+                                                  "min": 0.0
+                                                }
+                                              }
+                                            },
+                                            "right": "minecraft:overworld/caves/entrances"
+                                          },
+                                          "right": {
+                                            "type": "minecraft:add",
+                                            "left": "minecraft:overworld/caves/spaghetti_2d",
+                                            "right": "minecraft:overworld/caves/spaghetti_roughness_function"
+                                          }
+                                        },
+                                        "right": {
+                                          "type": "minecraft:range_choice",
+                                          "input": "minecraft:overworld/caves/pillars",
+                                          "max_exclusive": 0.03,
+                                          "min_inclusive": -1000000.0,
+                                          "when_in_range": -1000000.0,
+                                          "when_out_of_range": "minecraft:overworld/caves/pillars"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "cell_size_xz": 4,
+                    "cell_size_y": 8
+                  }
+                }
+              },
+              "right": "minecraft:overworld/caves/noodle"
+            }
+          }
+        }
+      }
+    },
+    "ridges": "minecraft:overworld/ridges",
+    "temperature": "minecraft:overworld/temperature",
+    "vegetation": "minecraft:overworld/vegetation"
+  },
+  "sea_level": 63,
+  "spawn_target": [
+    {
+      "minecraft:overworld/continents": [
+        -0.11,
+        1.0
+      ],
+      "minecraft:overworld/erosion": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/ridges": [
+        -1.0,
+        -0.16
+      ],
+      "minecraft:overworld/temperature": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/vegetation": [
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "minecraft:overworld/continents": [
+        -0.11,
+        1.0
+      ],
+      "minecraft:overworld/erosion": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/ridges": [
+        0.16,
+        1.0
+      ],
+      "minecraft:overworld/temperature": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/vegetation": [
+        -1.0,
+        1.0
+      ]
+    }
+  ]
+}

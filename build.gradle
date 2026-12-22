@@ -63,6 +63,11 @@ sourceSets {
                 setSrcDirs(['src/mojang26_3/java'])
             }
         }
+        resources {
+            if (project.minecraft_version == "26.3") {
+                setSrcDirs(['src/mojang26_3/resources'])
+            }
+        }
     }
 }
 
