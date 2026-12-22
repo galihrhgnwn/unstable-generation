@@ -1,16 +1,9 @@
 /*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.core.Holder
- *  net.minecraft.resources.ResourceKey
- *  net.minecraft.world.level.biome.Biome
- *  net.minecraft.world.level.biome.Climate$Sampler
- *  net.minecraft.world.level.biome.MultiNoiseBiomeSource
- *  org.spongepowered.asm.mixin.Mixin
- *  org.spongepowered.asm.mixin.injection.At
- *  org.spongepowered.asm.mixin.injection.Inject
- *  org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
+ * Mixin for MultiNoiseBiomeSource on Minecraft 26.3.
+ * 26.3 removed the getNoiseBiome(int, int, int, Climate.Sampler) overload;
+ * biome lookup now flows through BiomeResolver instances created by
+ * createResolver / createResolverForChunk. This mixin wraps those resolvers
+ * so the Unstable terrain overrides still apply.
  */
 package net.unstablegeneration.mixin;
 
@@ -18,6 +11,7 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.unstablegeneration.GreatSeaTerrain;
@@ -27,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value={MultiNoiseBiomeSource.class})
+@Mixin(value = MultiNoiseBiomeSource.class)
 public class MixinMultiNoiseBiomeSource {
     private Holder<Biome> unstableGen$oceanBiomeId = null;
     private Holder<Biome> unstableGen$beachBiomeId = null;
@@ -36,93 +30,90 @@ public class MixinMultiNoiseBiomeSource {
     private boolean unstableGen$biomesInited = false;
     private boolean unstableGen$isNether = false;
 
-    private static boolean isOceanOrRiverPath(String path) {
-        return path.equals("ocean") || path.equals("deep_ocean") || path.equals("cold_ocean") || path.equals("deep_cold_ocean") || path.equals("lukewarm_ocean") || path.equals("deep_lukewarm_ocean") || path.equals("warm_ocean") || path.equals("frozen_ocean") || path.equals("deep_frozen_ocean") || path.equals("river") || path.equals("frozen_river");
+    @Inject(method = "createResolver(Lnet/minecraft/world/level/biome/Climate$Sampler;)Lnet/minecraft/world/level/biome/BiomeResolver;", at = @At("RETURN"), cancellable = true)
+    private void unstableGen$wrapBiomeResolver(Climate.Sampler noise, CallbackInfoReturnable<BiomeResolver> cir) {
+        BiomeResolver original = cir.getReturnValue();
+        cir.setReturnValue((x, y, z) -> {
+            Holder<Biome> resolved = original.getNoiseBiome(x, y, z);
+            Holder<Biome> override = this.unstableGen$resolveOverride(x, y, z);
+            return override != null ? override : resolved;
+        });
     }
 
-    @Inject(method={"getNoiseBiome"}, at={@At(value="RETURN")}, cancellable=true)
-    private void unstableGen$overrideBiome(int x, int y, int z, Climate.Sampler noise, CallbackInfoReturnable<Holder<Biome>> cir) {
-        boolean isZBeach;
-        boolean inOcean;
-        String path;
-        MultiNoiseBiomeSource source;
+    @Inject(method = "createResolverForChunk(Lnet/minecraft/world/level/biome/Climate$Sampler;IIIIII)Lnet/minecraft/world/level/biome/BiomeResolver;", at = @At("RETURN"), cancellable = true)
+    private void unstableGen$wrapBiomeResolverForChunk(Climate.Sampler noise, int minX, int minZ, int minY, int maxX, int maxZ, int maxY, CallbackInfoReturnable<BiomeResolver> cir) {
+        BiomeResolver original = cir.getReturnValue();
+        cir.setReturnValue((x, y, z) -> {
+            Holder<Biome> resolved = original.getNoiseBiome(x, y, z);
+            Holder<Biome> override = this.unstableGen$resolveOverride(x, y, z);
+            return override != null ? override : resolved;
+        });
+    }
+
+    private Holder<Biome> unstableGen$resolveOverride(int x, int y, int z) {
         int realX = x << 2;
         int realZ = z << 2;
-        if (realX < -285000 || !this.unstableGen$biomesInited) {
-            // empty if block
-        }
+
         if (!this.unstableGen$biomesInited) {
-            source = (MultiNoiseBiomeSource)(Object)this;
-            for (Holder b : source.possibleBiomes()) {
-                if (!b.unwrapKey().isPresent()) continue;
-                path = ((ResourceKey)b.unwrapKey().get()).identifier().getPath();
+            MultiNoiseBiomeSource source = (MultiNoiseBiomeSource) (Object) this;
+            for (Holder<?> entry : source.possibleBiomes()) {
+                if (!entry.unwrapKey().isPresent()) {
+                    continue;
+                }
+                String path = entry.unwrapKey().get().identifier().getPath();
                 if (path.equals("deep_lukewarm_ocean")) {
-                    this.unstableGen$oceanBiomeId = b;
-                }
-                if (path.equals("desert")) {
-                    this.unstableGen$beachBiomeId = b;
-                }
-                if (path.equals("nether_wastes")) {
+                    this.unstableGen$oceanBiomeId = (Holder<Biome>) entry;
+                } else if (path.equals("desert")) {
+                    this.unstableGen$beachBiomeId = (Holder<Biome>) entry;
+                } else if (path.equals("nether_wastes")) {
                     this.unstableGen$isNether = true;
+                } else if (path.equals("plains")) {
+                    this.unstableGen$plainsBiomeId = (Holder<Biome>) entry;
+                } else if (path.equals("badlands")) {
+                    this.unstableGen$badlandsBiomeId = (Holder<Biome>) entry;
                 }
-                if (path.equals("plains")) {
-                    this.unstableGen$plainsBiomeId = b;
-                }
-                if (!path.equals("badlands")) continue;
-                this.unstableGen$badlandsBiomeId = b;
             }
             if (this.unstableGen$oceanBiomeId != null && this.unstableGen$beachBiomeId != null) {
                 this.unstableGen$biomesInited = true;
             }
         }
+
         if (this.unstableGen$isNether && y <= -25) {
             if (UnstableGenerationMod.UNDERWORLD_BIOME != null) {
-                double oakNoise = GreatSeaTerrain.noise2D((double)realX / 300.0, (double)realZ / 300.0, 9999L);
+                double oakNoise = GreatSeaTerrain.noise2D((double) realX / 300.0, (double) realZ / 300.0, 9999L);
                 if (oakNoise > 0.65 && UnstableGenerationMod.UNDERWORLD_OAK_BIOME != null) {
-                    cir.setReturnValue(UnstableGenerationMod.UNDERWORLD_OAK_BIOME);
-                } else {
-                    cir.setReturnValue(UnstableGenerationMod.UNDERWORLD_BIOME);
+                    return UnstableGenerationMod.UNDERWORLD_OAK_BIOME;
                 }
+                return UnstableGenerationMod.UNDERWORLD_BIOME;
             }
-            return;
+            return null;
         }
+
         if (realZ <= -17550000) {
-            if (UnstableGenerationMod.SNOWY_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.SNOWY_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.SNOWY_BIOME;
         }
+
         if (realZ >= 12550000 && realZ < 12600000) {
             if (this.unstableGen$plainsBiomeId != null) {
-                cir.setReturnValue(this.unstableGen$plainsBiomeId);
-            } else if (UnstableGenerationMod.PLAINS_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.PLAINS_BIOME);
+                return this.unstableGen$plainsBiomeId;
             }
-            return;
+            return UnstableGenerationMod.PLAINS_BIOME;
         }
+
         if (realZ >= 12600000 && realZ < 12620000) {
-            if (this.unstableGen$badlandsBiomeId == null) {
-                source = (MultiNoiseBiomeSource)(Object)this;
-                for (Holder b : source.possibleBiomes()) {
-                    if (!b.unwrapKey().isPresent() || !(path = ((ResourceKey)b.unwrapKey().get()).identifier().getPath()).equals("badlands")) continue;
-                    this.unstableGen$badlandsBiomeId = b;
-                }
-            }
             if (this.unstableGen$badlandsBiomeId != null) {
-                cir.setReturnValue(this.unstableGen$badlandsBiomeId);
-                return;
+                return this.unstableGen$badlandsBiomeId;
             }
+            return null;
         }
+
         if (realZ >= 12620000 && realZ < 12670000 && UnstableGenerationMod.WARPED_FOREST_BIOME != null) {
-            cir.setReturnValue(UnstableGenerationMod.WARPED_FOREST_BIOME);
-            return;
+            return UnstableGenerationMod.WARPED_FOREST_BIOME;
         }
+
         if (realX >= 12650000 && realX < 12802100) {
             if (realX >= 12801940) {
-                if (this.unstableGen$oceanBiomeId != null) {
-                    cir.setReturnValue(this.unstableGen$oceanBiomeId);
-                }
-                return;
+                return this.unstableGen$oceanBiomeId;
             }
             List<Holder<Biome>> pool = UnstableGenerationMod.CHUNKLANDS_BIOMES;
             if (!pool.isEmpty()) {
@@ -131,82 +122,60 @@ public class MixinMultiNoiseBiomeSource {
                     cx = 799999;
                 }
                 int cz = Math.floorDiv(realZ, 16);
-                long h = (long)cx * 2654435761L ^ (long)cz * 2246822519L;
+                long h = (long) cx * 2654435761L ^ (long) cz * 2246822519L;
                 h ^= h >>> 17;
                 h *= -4658895280553007687L;
                 h ^= h >>> 31;
                 h *= -7723592293110705685L;
                 h ^= h >>> 33;
-                int idx = (int)(Math.abs(h) % (long)pool.size());
-                cir.setReturnValue(pool.get(idx));
+                int idx = (int) (Math.abs(h) % (long) pool.size());
+                return pool.get(idx);
             }
-            return;
+            return null;
         }
+
         if (realX >= 12600000 && realX < 12650000) {
-            if (UnstableGenerationMod.CHERRY_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.CHERRY_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.CHERRY_BIOME;
         }
+
         if (realX >= 12575000 && realX < 12580000) {
-            if (UnstableGenerationMod.SNOWY_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.SNOWY_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.SNOWY_BIOME;
         }
+
         if (realX >= 12580000 && realX < 12600000) {
             boolean inValley = Math.abs(realZ) < 64;
             int realY = y << 2;
             if (inValley || realY < 250) {
-                if (UnstableGenerationMod.PLAINS_BIOME != null) {
-                    cir.setReturnValue(UnstableGenerationMod.PLAINS_BIOME);
-                }
-            } else {
-                int cz = Math.floorDiv(realZ, 16);
-                long hz = (long)cz * 2654435761L;
-                hz ^= hz >>> 17;
-                hz *= -4658895280553007687L;
-                hz ^= hz >>> 31;
-                hz *= -7723592293110705685L;
-                hz ^= hz >>> 33;
-                int slot = (int)(Math.abs(hz) % 5L);
-                Holder bm = null;
-                block0 : switch (slot) {
-                    case 0: 
-                    case 2: {
-                        String target = slot == 0 ? "birch_forest" : "dark_forest";
-                        MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)(Object)this;
-                        for (Holder b : src.possibleBiomes()) {
-                            if (!b.unwrapKey().isPresent() || !((ResourceKey)b.unwrapKey().get()).identifier().getPath().equals(target)) continue;
-                            bm = b;
-                            break block0;
-                        }
-                        break;
-                    }
-                    case 1: {
-                        bm = UnstableGenerationMod.CHERRY_BIOME;
-                        break;
-                    }
-                    case 3: {
-                        bm = UnstableGenerationMod.PLAINS_BIOME;
-                        break;
-                    }
-                    default: {
-                        bm = UnstableGenerationMod.SNOWY_BIOME;
-                    }
-                }
-                if (bm != null) {
-                    cir.setReturnValue(bm);
-                }
+                return UnstableGenerationMod.PLAINS_BIOME;
             }
-            return;
+            int cz = Math.floorDiv(realZ, 16);
+            long hz = (long) cz * 2654435761L;
+            hz ^= hz >>> 17;
+            hz *= -4658895280553007687L;
+            hz ^= hz >>> 31;
+            hz *= -7723592293110705685L;
+            hz ^= hz >>> 33;
+            int slot = (int) (Math.abs(hz) % 5L);
+            switch (slot) {
+                case 0:
+                    return this.unstableGen$byName("birch_forest");
+                case 1:
+                    return UnstableGenerationMod.CHERRY_BIOME;
+                case 2:
+                    return this.unstableGen$byName("dark_forest");
+                case 3:
+                    return UnstableGenerationMod.PLAINS_BIOME;
+                default:
+                    return UnstableGenerationMod.SNOWY_BIOME;
+            }
         }
+
         if (realX >= 12570000 && realX < 12573000) {
             int bx = Math.floorDiv(realX, 48);
             int bz = Math.floorDiv(realZ, 48);
             long worldSeed = UnstableGenerationMod.CACHED_SERVER != null ? UnstableGenerationMod.CACHED_SERVER.overworld().getSeed() : 0L;
-            long h = (long)bx * 3121L ^ (long)bz * 1111L ^ worldSeed;
-            int slot = (int)(Math.abs(h) % 8L);
+            long h = (long) bx * 3121L ^ (long) bz * 1111L ^ worldSeed;
+            int slot = (int) (Math.abs(h) % 8L);
             String target = switch (slot) {
                 case 0 -> "birch_forest";
                 case 1 -> "forest";
@@ -217,77 +186,61 @@ public class MixinMultiNoiseBiomeSource {
                 case 6 -> "grove";
                 default -> "plains";
             };
-            MultiNoiseBiomeSource src = (MultiNoiseBiomeSource)(Object)this;
-            for (Holder b : src.possibleBiomes()) {
-                if (!b.unwrapKey().isPresent() || !((ResourceKey)b.unwrapKey().get()).identifier().getPath().equals(target)) continue;
-                cir.setReturnValue(b);
-                return;
+            Holder<Biome> found = this.unstableGen$byName(target);
+            if (found != null) {
+                return found;
             }
-            if (UnstableGenerationMod.PLAINS_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.PLAINS_BIOME);
-                return;
-            }
+            return UnstableGenerationMod.PLAINS_BIOME;
         }
+
         if (realX >= 12550821 && realX < 12600000) {
-            if (UnstableGenerationMod.PLAINS_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.PLAINS_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.PLAINS_BIOME;
         }
+
         if (realX >= 12802100 || realZ >= 17550821) {
-            if (UnstableGenerationMod.PLAINS_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.PLAINS_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.PLAINS_BIOME;
         }
+
         if (realX >= -605000 && realX <= -595000) {
-            if (UnstableGenerationMod.SNOWY_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.SNOWY_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.SNOWY_BIOME;
         }
+
         if (realZ >= -200000 && realZ <= -100000) {
-            if (UnstableGenerationMod.SNOWY_BIOME != null) {
-                cir.setReturnValue(UnstableGenerationMod.SNOWY_BIOME);
-            }
-            return;
+            return UnstableGenerationMod.SNOWY_BIOME;
         }
-        boolean bl = inOcean = (double)realX < -250821.0 && (double)realX > -1000000.0 && (double)realZ > -350000.0 && (double)realZ < 350000.0;
+
+        boolean inOcean = (double) realX < -250821.0 && (double) realX > -1000000.0
+                && (double) realZ > -350000.0 && (double) realZ < 350000.0;
         if (inOcean) {
-            Holder<Biome> o;
-            if (this.unstableGen$oceanBiomeId == null) {
-                MultiNoiseBiomeSource source2 = (MultiNoiseBiomeSource)(Object)this;
-                for (Holder b : source2.possibleBiomes()) {
-                    String path2;
-                    if (!b.unwrapKey().isPresent() || !(path2 = ((ResourceKey)b.unwrapKey().get()).identifier().getPath()).equals("deep_lukewarm_ocean")) continue;
-                    this.unstableGen$oceanBiomeId = b;
-                }
-            }
-            if ((o = this.unstableGen$oceanBiomeId) != null) {
-                cir.setReturnValue(o);
-            }
-            return;
+            return this.unstableGen$oceanBiomeId;
         }
-        boolean inZDonutRange = (double)realZ >= -350821.0 && (double)realZ <= 350821.0;
-        boolean inXDonutRange = (double)realX >= -1000821.0 && (double)realX <= -250000.0;
-        boolean isXBeach = inXDonutRange && inZDonutRange && ((double)realX >= -250821.0 || (double)realX <= -1000000.0);
-        boolean bl2 = isZBeach = inXDonutRange && inZDonutRange && ((double)realZ <= -350000.0 || (double)realZ >= 350000.0);
+
+        boolean inZDonutRange = (double) realZ >= -350821.0 && (double) realZ <= 350821.0;
+        boolean inXDonutRange = (double) realX >= -1000821.0 && (double) realX <= -250000.0;
+        boolean isXBeach = inXDonutRange && inZDonutRange
+                && ((double) realX >= -250821.0 || (double) realX <= -1000000.0);
+        boolean isZBeach = inXDonutRange && inZDonutRange
+                && ((double) realZ <= -350000.0 || (double) realZ >= 350000.0);
         if (isXBeach || isZBeach) {
-            Holder<Biome> b;
-            if (this.unstableGen$beachBiomeId == null) {
-                MultiNoiseBiomeSource source3 = (MultiNoiseBiomeSource)(Object)this;
-                for (Holder b2 : source3.possibleBiomes()) {
-                    String path3;
-                    if (!b2.unwrapKey().isPresent() || !(path3 = ((ResourceKey)b2.unwrapKey().get()).identifier().getPath()).equals("desert")) continue;
-                    this.unstableGen$beachBiomeId = b2;
-                }
+            if (this.unstableGen$beachBiomeId != null) {
+                return this.unstableGen$beachBiomeId;
             }
-            Holder<Biome> holder = b = this.unstableGen$beachBiomeId != null ? this.unstableGen$beachBiomeId : UnstableGenerationMod.DESERT_BIOME;
-            if (b != null) {
-                cir.setReturnValue(b);
-            }
-            return;
+            return UnstableGenerationMod.DESERT_BIOME;
         }
+
+        return null;
+    }
+
+    private Holder<Biome> unstableGen$byName(String target) {
+        MultiNoiseBiomeSource src = (MultiNoiseBiomeSource) (Object) this;
+        for (Holder<?> entry : src.possibleBiomes()) {
+            if (!entry.unwrapKey().isPresent()) {
+                continue;
+            }
+            if (entry.unwrapKey().get().identifier().getPath().equals(target)) {
+                return (Holder<Biome>) entry;
+            }
+        }
+        return null;
     }
 }
-
