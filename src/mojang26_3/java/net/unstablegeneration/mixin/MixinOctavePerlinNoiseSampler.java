@@ -12,11 +12,11 @@ package net.unstablegeneration.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.world.level.levelgen.synth.PerlinNoise;
+import net.minecraft.world.level.levelgen.synth.GradientNoise;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(value={PerlinNoise.class})
+@Mixin(value={GradientNoise.class})
 public class MixinOctavePerlinNoiseSampler {
     @ModifyReturnValue(method={"wrap"}, at={@At(value="RETURN")})
     private static double revertPrecisionFix(double original, @Local(argsOnly=true) double value) {
