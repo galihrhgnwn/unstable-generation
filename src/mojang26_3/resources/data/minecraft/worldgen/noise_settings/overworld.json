@@ -137,29 +137,29 @@
                 "type": "minecraft:clamp",
                 "input": {
                   "type": "minecraft:add",
-                  "argument1": 128.0,
-                  "argument2": {
+                  "left": 128.0,
+                  "right": {
                     "type": "minecraft:mul",
-                    "argument1": -128.0,
-                    "argument2": {
+                    "left": -128.0,
+                    "right": {
                       "type": "minecraft:add",
-                      "argument1": {
+                      "left": {
                         "type": "minecraft:mul",
-                        "argument1": 0.2734375,
-                        "argument2": {
-                          "type": "minecraft:invert",
-                          "argument": {
-                            "type": "minecraft:cache_2d",
-                            "argument": "minecraft:overworld/factor"
+                        "left": 0.2734375,
+                        "right": {
+                          "type": "minecraft:negate",
+                          "input": {
+                            "type": "minecraft:cache",
+                            "input": "minecraft:overworld/factor"
                           }
                         }
                       },
-                      "argument2": {
+                      "right": {
                         "type": "minecraft:mul",
-                        "argument1": -1.0,
-                        "argument2": {
-                          "type": "minecraft:cache_2d",
-                          "argument": "minecraft:overworld/offset"
+                        "left": -1.0,
+                        "right": {
+                          "type": "minecraft:cache",
+                          "input": "minecraft:overworld/offset"
                         }
                       }
                     }
@@ -258,29 +258,29 @@
               "type": "minecraft:clamp",
               "input": {
                 "type": "minecraft:add",
-                "argument1": 128.0,
-                "argument2": {
+                "left": 128.0,
+                "right": {
                   "type": "minecraft:mul",
-                  "argument1": -128.0,
-                  "argument2": {
+                  "left": -128.0,
+                  "right": {
                     "type": "minecraft:add",
-                    "argument1": {
+                    "left": {
                       "type": "minecraft:mul",
-                      "argument1": 0.2734375,
-                      "argument2": {
-                        "type": "minecraft:invert",
-                        "argument": {
-                          "type": "minecraft:cache_2d",
-                          "argument": "minecraft:overworld_amplified/factor"
+                      "left": 0.2734375,
+                      "right": {
+                        "type": "minecraft:negate",
+                        "input": {
+                          "type": "minecraft:cache",
+                          "input": "minecraft:overworld_amplified/factor"
                         }
                       }
                     },
-                    "argument2": {
+                    "right": {
                       "type": "minecraft:mul",
-                      "argument1": -1.0,
-                      "argument2": {
-                        "type": "minecraft:cache_2d",
-                        "argument": "minecraft:overworld_amplified/offset"
+                      "left": -1.0,
+                      "right": {
+                        "type": "minecraft:cache",
+                        "input": "minecraft:overworld_amplified/offset"
                       }
                     }
                   }
@@ -460,29 +460,29 @@
                   "type": "minecraft:clamp",
                   "input": {
                     "type": "minecraft:add",
-                    "argument1": 128.0,
-                    "argument2": {
+                    "left": 128.0,
+                    "right": {
                       "type": "minecraft:mul",
-                      "argument1": -128.0,
-                      "argument2": {
+                      "left": -128.0,
+                      "right": {
                         "type": "minecraft:add",
-                        "argument1": {
+                        "left": {
                           "type": "minecraft:mul",
-                          "argument1": 0.2734375,
-                          "argument2": {
-                            "type": "minecraft:invert",
-                            "argument": {
-                              "type": "minecraft:cache_2d",
-                              "argument": "minecraft:overworld/factor"
+                          "left": 0.2734375,
+                          "right": {
+                            "type": "minecraft:negate",
+                            "input": {
+                              "type": "minecraft:cache",
+                              "input": "minecraft:overworld/factor"
                             }
                           }
                         },
-                        "argument2": {
+                        "right": {
                           "type": "minecraft:mul",
-                          "argument1": -1.0,
-                          "argument2": {
-                            "type": "minecraft:cache_2d",
-                            "argument": "minecraft:overworld/offset"
+                          "left": -1.0,
+                          "right": {
+                            "type": "minecraft:cache",
+                            "input": "minecraft:overworld/offset"
                           }
                         }
                       }
@@ -581,29 +581,29 @@
                 "type": "minecraft:clamp",
                 "input": {
                   "type": "minecraft:add",
-                  "argument1": 128.0,
-                  "argument2": {
+                  "left": 128.0,
+                  "right": {
                     "type": "minecraft:mul",
-                    "argument1": -128.0,
-                    "argument2": {
+                    "left": -128.0,
+                    "right": {
                       "type": "minecraft:add",
-                      "argument1": {
+                      "left": {
                         "type": "minecraft:mul",
-                        "argument1": 0.2734375,
-                        "argument2": {
-                          "type": "minecraft:invert",
-                          "argument": {
-                            "type": "minecraft:cache_2d",
-                            "argument": "minecraft:overworld_amplified/factor"
+                        "left": 0.2734375,
+                        "right": {
+                          "type": "minecraft:negate",
+                          "input": {
+                            "type": "minecraft:cache",
+                            "input": "minecraft:overworld_amplified/factor"
                           }
                         }
                       },
-                      "argument2": {
+                      "right": {
                         "type": "minecraft:mul",
-                        "argument1": -1.0,
-                        "argument2": {
-                          "type": "minecraft:cache_2d",
-                          "argument": "minecraft:overworld_amplified/offset"
+                        "left": -1.0,
+                        "right": {
+                          "type": "minecraft:cache",
+                          "input": "minecraft:overworld_amplified/offset"
                         }
                       }
                     }
