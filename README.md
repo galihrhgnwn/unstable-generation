@@ -18,6 +18,50 @@ Need the next Minecraft version? Just add a row to the CI matrix in `.github/wor
 
 > Releases are published for 1.21.11, 26.1, 26.2, 26.3, and 26.4.
 
+## Version support pipeline
+
+Each supported Minecraft version compiles against its own source tree selected in `build.gradle`; the CI matrix builds all of them on every push and attaches the JARs to the release.
+
+```mermaid
+flowchart LR
+    subgraph Trees [Source trees]
+        T1[src/main/java]
+        T2[src/mojang/java]
+        T3[src/mojang26/java]
+        T4[src/mojang26_3/java]
+        T5[src/mojang26_4/java]
+    end
+    subgraph MC [Minecraft versions]
+        P1[1.21.11]
+        P2[26.1]
+        P3[26.2]
+        P4[26.3]
+        P5[26.4]
+    end
+    subgraph Out [Built JARs]
+        O1[1.21.11 jar]
+        O2[26.1 jar]
+        O3[26.2 jar]
+        O4[26.3 jar]
+        O5[26.4 jar]
+    end
+    T1 --> P1 --> O1
+    T2 --> P2 --> O2
+    T3 --> P3 --> O3
+    T4 --> P4 --> O4
+    T5 --> P5 --> O5
+    CI[GitHub Actions build matrix] --> O1
+    CI --> O2
+    CI --> O3
+    CI --> O4
+    CI --> O5
+    O1 --> REL[Release assets]
+    O2 --> REL
+    O3 --> REL
+    O4 --> REL
+    O5 --> REL
+```
+
 ## Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) 0.16.6 or newer (0.20.1 recommended).
